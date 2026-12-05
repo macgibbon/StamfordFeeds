@@ -1,6 +1,6 @@
 module stamford {
-	exports app;
-	opens app;
+	exports feedcosts;
+	opens feedcosts;
 
 	requires transitive java.desktop;
 	requires javafx.base;

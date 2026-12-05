@@ -1,4 +1,4 @@
-package app;
+package feedcosts;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
