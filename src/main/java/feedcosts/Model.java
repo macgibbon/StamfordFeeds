@@ -2,7 +2,6 @@ package feedcosts;
 
 
 import java.util.TreeMap;
-import java.util.TreeSet;
 
 public class Model {
 	
@@ -12,7 +11,7 @@ public class Model {
 		return instance;
 	}
 	
-	public TreeMap<String, TreeSet<Ingredient>> feedMixes = new TreeMap<>();
+	public TreeMap<String, FeedMix> feedMixes = new TreeMap<>();
 	public TreeMap<String,Ingredient> ingredients = new TreeMap<>();	
 	
 	private Model() {
@@ -20,29 +19,27 @@ public class Model {
 	}	
 	
 	// crude methods for feed mixes 	
-	public void createFeedMix(String feedName, TreeSet<Ingredient> ingredients) {
-		feedMixes.put(feedName, ingredients);
+	public void createFeedMix( FeedMix feedMix) {
+		feedMixes.put(feedMix.feedMixName, feedMix);
 	}
 	
-	public TreeSet<Ingredient> readFeedMix(String feedName) {
+	public FeedMix readFeedMix(String feedName) {
 		return feedMixes.get(feedName);
 	}
 	
-	public void updateFeedMix(String feedName, TreeSet<Ingredient> ingredients) {
-		feedMixes.put(feedName, ingredients);
+	public void updateFeedMix(FeedMix feedMix) {
+		feedMixes.put(feedMix.feedMixName, feedMix);
 	}
 	
-	public void deleteFeedMix(String feedName) {
-		feedMixes.remove(feedName);
+	public void deleteFeedMix(FeedMix feedMix) {
+		feedMixes.remove(feedMix.feedMixName);
 	}	
 	
 	public Ingredient getIngredient(String name) {
 		return ingredients.get(name);
 	}
 	
-	public TreeSet<Ingredient> getFeedMix(String name) {
-		return feedMixes.get(name);
-	}
+	
 	
 
 	
