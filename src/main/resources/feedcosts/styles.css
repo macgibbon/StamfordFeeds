@@ -45,20 +45,24 @@
    -fx-background-color:yellow;  
 }
 
-/* Alternating row colors for TreeTableView (used by feedmixtable). */
-.tree-table-view .tree-table-row-cell:filled:even {
+/* Reusable zebra-striping for both TableView and TreeTableView. */
+.table-view.zebra-table .table-row-cell:filled:even,
+.tree-table-view.zebra-table .tree-table-row-cell:filled:even {
 	-fx-background-color: #EAF7EA;
 }
 
-.tree-table-view .tree-table-row-cell:filled:odd {
+.table-view.zebra-table .table-row-cell:filled:odd,
+.tree-table-view.zebra-table .tree-table-row-cell:filled:odd {
 	-fx-background-color: #FFF7D6;
 }
 
 /* Preserve readable selected-row contrast over zebra stripes. */
-.tree-table-view .tree-table-row-cell:filled:selected {
+.table-view.zebra-table .table-row-cell:filled:selected,
+.tree-table-view.zebra-table .tree-table-row-cell:filled:selected {
 	-fx-background-color: -fx-selection-bar;
 }
 
-.tree-table-view .tree-table-row-cell:filled:selected .text {
+.table-view.zebra-table .table-row-cell:filled:selected .text,
+.tree-table-view.zebra-table .tree-table-row-cell:filled:selected .text {
 	-fx-fill: -fx-selection-bar-text;
 }

@@ -18,7 +18,7 @@
 					<content>
 						<BorderPane prefHeight="200.0" prefWidth="200.0">
 							<center>
-								<TableView fx:id="ingredientstable" BorderPane.alignment="CENTER" />
+								<TableView fx:id="ingredientstable" styleClass="zebra-table" BorderPane.alignment="CENTER" />
 							</center>
 						</BorderPane>
 					</content>
@@ -28,7 +28,7 @@
 					<content>
 						<BorderPane prefHeight="200.0" prefWidth="200.0">
 							<center>
-								<TreeTableView fx:id="feedmixtable" BorderPane.alignment="CENTER" />
+								<TreeTableView fx:id="feedmixtable" styleClass="zebra-table" BorderPane.alignment="CENTER" />
 							</center>
 						</BorderPane>
 					</content>
