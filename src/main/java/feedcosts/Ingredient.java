@@ -1,3 +1,3 @@
 package feedcosts;
 
-public record Ingredient(String name, double pricePerTon) {};
+public record Ingredient(String shortName, String description, double pricePerTon) {};

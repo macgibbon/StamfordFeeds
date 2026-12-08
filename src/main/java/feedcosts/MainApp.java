@@ -44,7 +44,7 @@ public class MainApp extends Application {
         try {
             
             Thread.setDefaultUncaughtExceptionHandler((Thread t, Throwable e) -> showError(t, e));
-            appDir = new File(userHome, ".barcoder");
+            appDir = new File(userHome, ".feedcosts");
             if (!appDir.exists()) {
                 appDir.mkdirs();
             }
@@ -53,8 +53,8 @@ public class MainApp extends Application {
             fh.setFormatter(new SimpleFormatter());
             logger.addHandler(fh);
             logger.setUseParentHandlers(false);
-            loadDefaults();           
-            version.set("Weight Embedding Barcoder " + System.getProperty("jpackage.app-version", "Development"));
+        //    loadDefaults();           
+            version.set("Feed Coster " + System.getProperty("jpackage.app-version", "Development"));
            
             currentStage = primaryStage;
             URL resource = MainApp.class.getResource("MainView.fxml");
@@ -69,14 +69,14 @@ public class MainApp extends Application {
             primaryStage.setX(width / 20.0);
             primaryStage.setY(height / 20.0);
             Scene scene = new Scene(root, width * 0.9, height * 0.9);
-            scene.getStylesheets().add(getClass().getResource("/app/styles.css").toExternalForm());
+            scene.getStylesheets().add(getClass().getResource("/feedcosts/styles.css").toExternalForm());
             primaryStage.setScene(scene);
             // let all commits and invalidation events be processed before we start
 
             primaryStage.show();
         } catch (Exception t) {
          //   t.printStackTrace();  
-            File file = new File(userHome+ "/.barcoder/StartupCrash.log");
+            File file = new File(userHome+ "/.feedcosts/StartupCrash.log");
             file.getParentFile().mkdirs();
             try (PrintStream fos = new PrintStream(file)) {
                 t.printStackTrace(fos);

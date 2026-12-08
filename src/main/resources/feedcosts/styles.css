@@ -1,0 +1,46 @@
+
+   
+
+#solutiontable .table-cell:even {
+	-fx-background-color: #CAF6CC ;
+}
+
+#solutiontable .table-cell:odd {
+	-fx-background-color: #A5F3A7;
+}
+
+#solutiontable .table-cell.readonly:even {
+	-fx-background-color: E4EB8D ;
+}
+
+#solutiontable .table-cell.readonly:odd {
+	-fx-background-color: F7FCB2 ;
+}
+
+#solutiontable .table-cell.readonly:selected {
+	-fx-background-color: orange;
+}
+
+#solutiontable .table-cell:empty {
+	-fx-background-color: white;
+}
+
+#solutiontable .table-cell:selected {
+	-fx-background-color: deepskyblue;
+	-fx-padding:0;
+	-fx-text-fill : black;
+}
+
+#solutiontable .table-cell.readonly:empty {
+	-fx-background-color: white;
+}
+
+#solutiontable .table-cell.infeasible {
+	-fx-text-fill: red;
+}
+
+#solutiontable .table-cell .text-field {
+   -fx-padding: 1; 
+   -fx-border-color:blue; 
+   -fx-background-color:yellow;  
+}
