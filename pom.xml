@@ -11,8 +11,9 @@
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<maven.compiler.release>21</maven.compiler.release>
 		<javafx.version>22</javafx.version>
-		<main.class>app.Launcher</main.class>
+		<main.class>feedcosts.Launcher</main.class>
 		<module.name>stamford</module.name>
+		<vendor>Stamford Feeds</vendor>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -60,6 +61,26 @@
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-toolchains-plugin</artifactId>
+				<version>3.2.0</version>
+				<executions>
+					<execution>
+						<goals>
+							<goal>toolchain</goal>
+						</goals>
+					</execution>
+				</executions>
+				<configuration>
+					<toolchains>
+						<jdk>
+							<version>[21,)</version>
+							<vendor>zulu</vendor>
+						</jdk>
+					</toolchains>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
 				<version>3.2.5</version>
 				<configuration>
@@ -89,6 +110,39 @@
 									<mainClass>${main.class}</mainClass>
 								</transformer>
 							</transformers>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<plugin>
+				<!-- Build installer with: clean resources:resources compile package jpackage:jpackage@win -->
+				<groupId>org.panteleyev</groupId>
+				<artifactId>jpackage-maven-plugin</artifactId>
+				<version>1.6.4</version>
+
+				<configuration>
+					<name>Stamford Feeds</name>
+					<appVersion>${project.version}</appVersion>
+					<vendor>${vendor}</vendor>
+					<input>target\shade\</input>
+					<mainClass>${main.class}</mainClass>
+					<mainJar>${project.artifactId}.jar</mainJar>
+					<destination>target/dist</destination>
+					<javaOptions>
+						<option>-Dfile.encoding=UTF-8</option>
+					</javaOptions>
+					<winDirChooser>true</winDirChooser>
+					<winShortcut>true</winShortcut>
+					<winMenu>true</winMenu>
+					<winMenuGroup>Stamford Feeds</winMenuGroup>
+				</configuration>
+
+				<executions>
+					<execution>
+						<id>win</id>
+						<configuration>
+							<type>MSI</type>
 						</configuration>
 					</execution>
 				</executions>

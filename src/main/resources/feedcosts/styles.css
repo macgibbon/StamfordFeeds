@@ -44,3 +44,21 @@
    -fx-border-color:blue; 
    -fx-background-color:yellow;  
 }
+
+/* Alternating row colors for TreeTableView (used by feedmixtable). */
+.tree-table-view .tree-table-row-cell:filled:even {
+	-fx-background-color: #EAF7EA;
+}
+
+.tree-table-view .tree-table-row-cell:filled:odd {
+	-fx-background-color: #FFF7D6;
+}
+
+/* Preserve readable selected-row contrast over zebra stripes. */
+.tree-table-view .tree-table-row-cell:filled:selected {
+	-fx-background-color: -fx-selection-bar;
+}
+
+.tree-table-view .tree-table-row-cell:filled:selected .text {
+	-fx-fill: -fx-selection-bar-text;
+}
