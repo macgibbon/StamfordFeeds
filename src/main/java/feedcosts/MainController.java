@@ -2,29 +2,31 @@ package feedcosts;
 
 import java.io.File;
 import java.net.URL;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
-import javafx.beans.property.SimpleObjectProperty;
-import javafx.beans.property.SimpleStringProperty;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeTableCell;
 import javafx.scene.control.TreeTableColumn;
+import javafx.scene.control.TreeTableRow;
 import javafx.scene.control.TreeTableView;
+import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
-
-import static feedcosts.Utility.*;
+import javafx.util.StringConverter;
 
 public class MainController implements Initializable {
     private static final double POUNDS_PER_TON = 2000.0;
@@ -42,7 +44,6 @@ public class MainController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         initializeIngredientsTable();
         initializeFeedMixTable();
-
     }
 
     public void setCurrentDefaults(File currentDefaults) {
@@ -50,36 +51,71 @@ public class MainController implements Initializable {
 
     }
 
+    @SuppressWarnings("unchecked")
     private void initializeIngredientsTable() {
         ingredientstable.setItems(FXCollections.observableArrayList(defaultIngredients()));
+        ingredientstable.setEditable(true);       
+        
+        TableColumn<Ingredient, Object> ingredientColumn = new TableColumn<>("Ingredient");
+        ingredientColumn.setCellValueFactory(data -> new SimpleObjectProperty<>(data.getValue().ingredient()));
+        
+        TableColumn<Ingredient, Object> descriptionColumn = new TableColumn<>("Description");
+        descriptionColumn.setCellValueFactory(data -> new SimpleObjectProperty<>(data.getValue().description()));
+          
         ingredientstable.getColumns().clear();
-        Arrays.stream(Ingredient.class.getRecordComponents()).forEach(field -> {
-            String name = field.getName().substring(0, 1).toUpperCase() + field.getName().substring(1);
-            if ("PricePerTon".equals(name)) {
-                name = "Price / Ton";
-            }
-            TableColumn<Ingredient, Object> col = new TableColumn<>(name);
-            col.setPrefWidth(estimatedDoubleHeaderWidth(name));
-            col.setCellFactory((data) -> new IngredientTableCell(data));
-            col.setCellValueFactory(data -> reflectiveAccessor(field, data));
-            ingredientstable.getColumns().add(col);
+        ingredientstable.getColumns().addAll(ingredientColumn, descriptionColumn);
+        for (TableColumn<Ingredient, ?> tc : ingredientstable.getColumns()) {
+            tc.setPrefWidth(estimatedDoubleHeaderWidth(tc.getText()));
+            TableColumn<Ingredient, Object> typedColumn = (TableColumn<Ingredient, Object>) tc;
+            typedColumn.setCellFactory((data) -> new IngredientTableCell(data));
+        }
+        
+        TableColumn<Ingredient, Object> pricePerTonColumn = new TableColumn<>("Price / Ton");
+        pricePerTonColumn.setCellValueFactory(data -> new SimpleObjectProperty<>(data.getValue().pricePerTon()));
+        pricePerTonColumn.setPrefWidth(estimatedDoubleHeaderWidth("Price / Ton"));     
+        pricePerTonColumn.setCellFactory(TextFieldTableCell.forTableColumn(stringToPriceConverter()));
+        
+        pricePerTonColumn.setEditable(true);
+        pricePerTonColumn.setOnEditCommit(event -> {
+            int row = event.getTablePosition().getRow();
+            Ingredient old = ingredientstable.getItems().get(row);
+            Object raw = event.getNewValue();
+            double updatedPrice = raw instanceof Number number ? number.doubleValue()
+                    : Double.parseDouble(raw.toString());
+            ingredientstable.getItems().set(row, new Ingredient(old.ingredient(), old.description(), updatedPrice));
+            initializeFeedMixTable();
         });
+        ingredientstable.getColumns().add(pricePerTonColumn);
+        
         TableColumn<Ingredient, String> emptyColumn = new TableColumn<>("");
-        emptyColumn.setMinWidth(0);
-        emptyColumn.setPrefWidth(1);
-        emptyColumn.setMaxWidth(Double.MAX_VALUE);
-        emptyColumn.setSortable(false);
-        emptyColumn.setCellValueFactory(data -> new SimpleStringProperty(""));
         ingredientstable.getColumns().add(emptyColumn);
-        // TableColumn<Ingredient, ?> symbolColumn =
-        // ingredientstable.getColumns().get(1);
-        // symbolColumn.setPrefWidth(200.0);
-   //     ingredientstable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_LAST_COLUMN);
+    }
+
+    private StringConverter<Object> stringToPriceConverter() {
+        return new StringConverter<>() {
+            @Override
+            public String toString(Object value) {
+                if (value == null) {
+                    return "";
+                }
+                if (value instanceof Number number) {
+                    return formatAmount(number.doubleValue());
+                }
+                return value.toString();
+            }
+
+            @Override
+            public Object fromString(String value) {
+                return Double.parseDouble(value.trim());
+            }
+        };
     }
 
     private void initializeFeedMixTable() {
         List<FeedMix> feedMixes = defaultFeedMixes();
         IngredientLookups lookups = buildIngredientLookups();
+
+        configureFeedMixContextMenu();
 
         feedmixtable.getColumns().clear();
         TreeTableColumn<FeedMix, String> feedMixNameColumn = createTextColumn("Feed Mix", 200,
@@ -141,6 +177,29 @@ public class MainController implements Initializable {
         feedmixtable.setRoot(root);
         feedmixtable.setShowRoot(false);
         feedmixtable.setColumnResizePolicy(TreeTableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+    }
+
+    private void configureFeedMixContextMenu() {
+        feedmixtable.setRowFactory(tv -> {
+            TreeTableRow<FeedMix> row = new TreeTableRow<>();
+            MenuItem actionItem = new MenuItem("Action");
+            ContextMenu menu = new ContextMenu(actionItem);
+            actionItem.setOnAction(event -> {
+                TreeItem<FeedMix> selected = row.getTreeItem();
+                if (selected == null) {
+                    return;
+                }
+                if (selected.isLeaf()) {
+                    System.out.println("delete ingredient");
+                } else {
+                    System.out.println("add ingredient");
+                }
+            });
+            row.emptyProperty().addListener((obs, wasEmpty, isNowEmpty) -> {
+                row.setContextMenu(isNowEmpty ? null : menu);
+            });
+            return row;
+        });
     }
 
     private IngredientLookups buildIngredientLookups() {
