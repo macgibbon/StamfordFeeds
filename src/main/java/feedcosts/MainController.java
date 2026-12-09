@@ -111,6 +111,7 @@ public class MainController implements Initializable {
         };
     }
 
+    @SuppressWarnings("unchecked")
     private void initializeFeedMixTable() {
         List<FeedMix> feedMixes = defaultFeedMixes();
         IngredientLookups lookups = buildIngredientLookups();
