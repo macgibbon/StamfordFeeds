@@ -5,6 +5,7 @@ import java.net.URL;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
+import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -16,6 +17,7 @@ import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
@@ -39,6 +41,9 @@ public class MainController implements Initializable {
     private final Model model = Model.getInstance();
 
     private record IngredientLookups(Map<String, Double> priceByShortName, Map<String, String> descriptionByShortName) {
+    }
+
+    private record FeedIngredientInput(String ingredientName, double amountLbs) {
     }
 
     @FXML
@@ -92,7 +97,9 @@ public class MainController implements Initializable {
             Object raw = event.getNewValue();
             double updatedPrice = raw instanceof Number number ? number.doubleValue()
                     : Double.parseDouble(raw.toString());
-            ingredientstable.getItems().set(row, new Ingredient(old.ingredient(), old.description(), updatedPrice));
+            Ingredient updatedIngredient = new Ingredient(old.ingredient(), old.description(), updatedPrice);
+            ingredientstable.getItems().set(row, updatedIngredient);
+            model.ingredients.put(updatedIngredient.ingredient(), updatedIngredient);
             initializeFeedMixTable();
         });
         ingredientstable.getColumns().add(pricePerTonColumn);
@@ -150,6 +157,163 @@ public class MainController implements Initializable {
         });
     }
 
+    @FXML
+    private void onDeleteIngredient() {
+        Ingredient selectedIngredient = ingredientstable.getSelectionModel().getSelectedItem();
+        if (selectedIngredient == null) {
+            showDeleteWarning("Select an ingredient to delete.");
+            return;
+        }
+        model.ingredients.remove(selectedIngredient.ingredient());
+        refreshIngredientsTable();
+        initializeFeedMixTable();
+    }
+
+    @FXML
+    private void onAddFeedMix() {
+        Dialog<FeedMix> dialog = new Dialog<>();
+        dialog.setTitle("Add Feed Mix");
+        dialog.setHeaderText("Enter feed mix details");
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        TextField feedMixNameField = new TextField();
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.add(new Label("Feed Mix Name"), 0, 0);
+        grid.add(feedMixNameField, 1, 0);
+        dialog.getDialogPane().setContent(grid);
+
+        dialog.setResultConverter(buttonType -> {
+            if (buttonType != ButtonType.OK) {
+                return null;
+            }
+            String feedMixName = feedMixNameField.getText() == null ? "" : feedMixNameField.getText().trim();
+            if (feedMixName.isEmpty()) {
+                showFeedMixInputError("Feed mix name is required.");
+                return null;
+            }
+            if (model.feedMixes.containsKey(feedMixName)) {
+                showFeedMixInputError("Feed mix name already exists.");
+                return null;
+            }
+            return new FeedMix(feedMixName, Map.of());
+        });
+
+        dialog.showAndWait().ifPresent(feedMix -> {
+            model.createFeedMix(feedMix);
+            initializeFeedMixTable();
+        });
+    }
+
+    @FXML
+    private void onDeleteFeedMix() {
+        TreeItem<FeedMix> selectedItem = feedmixtable.getSelectionModel().getSelectedItem();
+        if (!isTopLevelMixRow(selectedItem)) {
+            showDeleteFeedMixWarning("Select a feed mix row to delete.");
+            return;
+        }
+        FeedMix selectedFeedMix = selectedItem.getValue();
+        if (selectedFeedMix == null) {
+            showDeleteFeedMixWarning("Select a feed mix row to delete.");
+            return;
+        }
+        model.feedMixes.remove(selectedFeedMix.feedMixName);
+        initializeFeedMixTable();
+    }
+
+    @FXML
+    private void onAddFeedIngredient() {
+        FeedMix selectedFeedMix = resolveSelectedFeedMix();
+        if (selectedFeedMix == null) {
+            showAddFeedIngredientWarning("Select a feed mix row first.");
+            return;
+        }
+        if (model.ingredients.isEmpty()) {
+            showAddFeedIngredientWarning("No ingredients available. Add ingredients first.");
+            return;
+        }
+
+        Dialog<FeedIngredientInput> dialog = new Dialog<>();
+        dialog.setTitle("Add Feed Ingredient");
+        dialog.setHeaderText("Add ingredient to " + selectedFeedMix.feedMixName);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        ComboBox<String> ingredientSelector = new ComboBox<>(FXCollections.observableArrayList(model.ingredients.keySet()));
+        ingredientSelector.getSelectionModel().selectFirst();
+        TextField amountField = new TextField();
+
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.add(new Label("Ingredient"), 0, 0);
+        grid.add(ingredientSelector, 1, 0);
+        grid.add(new Label("Amount (lbs)"), 0, 1);
+        grid.add(amountField, 1, 1);
+        dialog.getDialogPane().setContent(grid);
+
+        dialog.setResultConverter(buttonType -> {
+            if (buttonType != ButtonType.OK) {
+                return null;
+            }
+            String ingredientName = ingredientSelector.getValue();
+            if (ingredientName == null || ingredientName.isBlank()) {
+                showFeedIngredientInputError("Choose an ingredient.");
+                return null;
+            }
+            String amountText = amountField.getText() == null ? "" : amountField.getText().trim();
+            if (amountText.isEmpty()) {
+                showFeedIngredientInputError("Amount is required.");
+                return null;
+            }
+            try {
+                double amount = Double.parseDouble(amountText);
+                if (amount <= 0.0) {
+                    showFeedIngredientInputError("Amount must be greater than zero.");
+                    return null;
+                }
+                return new FeedIngredientInput(ingredientName, amount);
+            } catch (NumberFormatException ex) {
+                showFeedIngredientInputError("Amount must be a valid number.");
+                return null;
+            }
+        });
+
+        dialog.showAndWait().ifPresent(input -> {
+            Map<String, Double> updatedIngredients = new TreeMap<>(selectedFeedMix.ingredients);
+            updatedIngredients.put(input.ingredientName(), input.amountLbs());
+            model.updateFeedMix(new FeedMix(selectedFeedMix.feedMixName, updatedIngredients));
+            initializeFeedMixTable();
+        });
+    }
+
+    @FXML
+    private void onDeleteFeedIngredient() {
+        TreeItem<FeedMix> selectedItem = feedmixtable.getSelectionModel().getSelectedItem();
+        if (!isIngredientRow(selectedItem)) {
+            showDeleteFeedIngredientWarning("Select a feed ingredient row to delete.");
+            return;
+        }
+
+        TreeItem<FeedMix> parentMixNode = selectedItem.getParent();
+        if (!isTopLevelMixRow(parentMixNode) || parentMixNode.getValue() == null) {
+            showDeleteFeedIngredientWarning("Could not resolve parent feed mix.");
+            return;
+        }
+
+        String ingredientName = ingredientShortName(selectedItem);
+        if (ingredientName == null) {
+            showDeleteFeedIngredientWarning("Could not resolve selected ingredient.");
+            return;
+        }
+
+        FeedMix parentFeedMix = parentMixNode.getValue();
+        Map<String, Double> updatedIngredients = new TreeMap<>(parentFeedMix.ingredients);
+        updatedIngredients.remove(ingredientName);
+        model.updateFeedMix(new FeedMix(parentFeedMix.feedMixName, updatedIngredients));
+        initializeFeedMixTable();
+    }
+
     private void refreshIngredientsTable() {
         ingredientstable.setItems(FXCollections.observableArrayList(model.ingredients.values()));
     }
@@ -160,6 +324,66 @@ public class MainController implements Initializable {
         alert.setHeaderText("Could not add ingredient");
         alert.setContentText(message);
         alert.showAndWait();
+    }
+
+    private void showDeleteWarning(String message) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Delete Ingredient");
+        alert.setHeaderText("No ingredient selected");
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
+    private void showFeedMixInputError(String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Invalid Feed Mix");
+        alert.setHeaderText("Could not add feed mix");
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
+    private void showDeleteFeedMixWarning(String message) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Delete Feed Mix");
+        alert.setHeaderText("No feed mix selected");
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
+    private void showAddFeedIngredientWarning(String message) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Add Feed Ingredient");
+        alert.setHeaderText("Cannot add ingredient");
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
+    private void showFeedIngredientInputError(String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Invalid Feed Ingredient");
+        alert.setHeaderText("Could not add feed ingredient");
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
+    private void showDeleteFeedIngredientWarning(String message) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Delete Feed Ingredient");
+        alert.setHeaderText("Cannot delete ingredient");
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
+    private FeedMix resolveSelectedFeedMix() {
+        TreeItem<FeedMix> selectedItem = feedmixtable.getSelectionModel().getSelectedItem();
+        if (selectedItem == null) {
+            return null;
+        }
+        TreeItem<FeedMix> mixNode = isIngredientRow(selectedItem) ? selectedItem.getParent() : selectedItem;
+        if (!isTopLevelMixRow(mixNode) || mixNode.getValue() == null) {
+            return null;
+        }
+        return mixNode.getValue();
     }
 
     private StringConverter<Object> stringToPriceConverter() {
@@ -184,7 +408,10 @@ public class MainController implements Initializable {
 
     @SuppressWarnings("unchecked")
     private void initializeFeedMixTable() {
-        List<FeedMix> feedMixes = defaultFeedMixes();
+        if (model.feedMixes.isEmpty()) {
+            defaultFeedMixes().forEach(model::createFeedMix);
+        }
+        List<FeedMix> feedMixes = List.copyOf(model.feedMixes.values());
         IngredientLookups lookups = buildIngredientLookups();
 
         configureFeedMixContextMenu();
@@ -336,12 +563,17 @@ public class MainController implements Initializable {
 
     private static boolean isMixRow(TreeItem<FeedMix> item) {
         FeedMix value = item == null ? null : item.getValue();
-        return value != null && !item.isLeaf() && value.ingredients != null && !value.ingredients.isEmpty();
+        return value != null && isTopLevelMixRow(item);
     }
 
     private static boolean isIngredientRow(TreeItem<FeedMix> item) {
         FeedMix value = item == null ? null : item.getValue();
-        return value != null && item.isLeaf() && value.ingredients != null && !value.ingredients.isEmpty();
+        return value != null && item.isLeaf() && value.ingredients != null && value.ingredients.size() == 1
+                && value.ingredients.containsKey(value.feedMixName);
+    }
+
+    private static boolean isTopLevelMixRow(TreeItem<FeedMix> item) {
+        return item != null && item.getParent() != null && item.getParent().getParent() == null;
     }
 
     private static String ingredientShortName(TreeItem<FeedMix> item) {
