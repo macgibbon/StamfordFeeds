@@ -25,7 +25,7 @@
                      <top>
                         <HBox prefWidth="200.0" spacing="20.0" BorderPane.alignment="CENTER">
                            <children>
-                              <Button mnemonicParsing="false" text="Add Incredient" />
+							  <Button mnemonicParsing="false" onAction="#onAddIngredient" text="Add Ingredient" />
                               <Button mnemonicParsing="false" text="Delete Ingredient" />
                            </children>
                         </HBox>

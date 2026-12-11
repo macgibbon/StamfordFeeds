@@ -14,22 +14,29 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ContextMenu;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeTableCell;
 import javafx.scene.control.TreeTableColumn;
 import javafx.scene.control.TreeTableRow;
 import javafx.scene.control.TreeTableView;
 import javafx.scene.control.cell.TextFieldTableCell;
+import javafx.scene.layout.GridPane;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.util.StringConverter;
 
 public class MainController implements Initializable {
     private static final double POUNDS_PER_TON = 2000.0;
+    private final Model model = Model.getInstance();
 
     private record IngredientLookups(Map<String, Double> priceByShortName, Map<String, String> descriptionByShortName) {
     }
@@ -53,7 +60,10 @@ public class MainController implements Initializable {
 
     @SuppressWarnings("unchecked")
     private void initializeIngredientsTable() {
-        ingredientstable.setItems(FXCollections.observableArrayList(defaultIngredients()));
+        if (model.ingredients.isEmpty()) {
+            defaultIngredients().forEach(ingredient -> model.ingredients.put(ingredient.ingredient(), ingredient));
+        }
+        refreshIngredientsTable();
         ingredientstable.setEditable(true);       
         
         TableColumn<Ingredient, Object> ingredientColumn = new TableColumn<>("Ingredient");
@@ -89,6 +99,67 @@ public class MainController implements Initializable {
         
         TableColumn<Ingredient, String> emptyColumn = new TableColumn<>("");
         ingredientstable.getColumns().add(emptyColumn);
+    }
+
+    @FXML
+    private void onAddIngredient() {
+        Dialog<Ingredient> dialog = new Dialog<>();
+        dialog.setTitle("Add Ingredient");
+        dialog.setHeaderText("Enter ingredient details");
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        TextField ingredientField = new TextField();
+        TextField descriptionField = new TextField();
+        TextField pricePerTonField = new TextField();
+
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.add(new Label("Ingredient"), 0, 0);
+        grid.add(ingredientField, 1, 0);
+        grid.add(new Label("Description"), 0, 1);
+        grid.add(descriptionField, 1, 1);
+        grid.add(new Label("Price / Ton"), 0, 2);
+        grid.add(pricePerTonField, 1, 2);
+        dialog.getDialogPane().setContent(grid);
+
+        dialog.setResultConverter(buttonType -> {
+            if (buttonType != ButtonType.OK) {
+                return null;
+            }
+            String ingredientName = ingredientField.getText() == null ? "" : ingredientField.getText().trim();
+            String description = descriptionField.getText() == null ? "" : descriptionField.getText().trim();
+            String priceText = pricePerTonField.getText() == null ? "" : pricePerTonField.getText().trim();
+            if (ingredientName.isEmpty() || description.isEmpty() || priceText.isEmpty()) {
+                showInputError("All fields are required.");
+                return null;
+            }
+            try {
+                double pricePerTon = Double.parseDouble(priceText);
+                return new Ingredient(ingredientName, description, pricePerTon);
+            } catch (NumberFormatException ex) {
+                showInputError("Price / Ton must be a valid number.");
+                return null;
+            }
+        });
+
+        dialog.showAndWait().ifPresent(ingredient -> {
+            model.ingredients.put(ingredient.ingredient(), ingredient);
+            refreshIngredientsTable();
+            initializeFeedMixTable();
+        });
+    }
+
+    private void refreshIngredientsTable() {
+        ingredientstable.setItems(FXCollections.observableArrayList(model.ingredients.values()));
+    }
+
+    private void showInputError(String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Invalid Ingredient");
+        alert.setHeaderText("Could not add ingredient");
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 
     private StringConverter<Object> stringToPriceConverter() {
