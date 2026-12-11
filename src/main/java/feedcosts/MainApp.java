@@ -72,29 +72,29 @@ public class MainApp extends Application {
 	}
 
 	private void writeCrashLog(Exception t) throws FileNotFoundException {
-		File userHome = new File(System.getProperty("user.home"));
-		appDir = new File(userHome, ".feedcosts");
-		if (!appDir.exists()) {
-			appDir.mkdirs();
-		}
 
 		// t.printStackTrace();
-		File file = new File(userHome + "/.feedcosts/StartupCrash.log");
+		File file = new File(appDir + ".feedcosts/StartupCrash.log");
 		file.getParentFile().mkdirs();
 		try (PrintStream fos = new PrintStream(file)) {
 			t.printStackTrace(fos);
 		}
 	}
 
-	private void startLogger() throws IOException {
-		Thread.setDefaultUncaughtExceptionHandler((Thread t, Throwable e) -> showError(t, e));
-		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
-		fh = new FileHandler(appDir.getAbsolutePath() + "/" + formatter.format(LocalDateTime.now()) + ".log", 1000000l,
-				1, true);
-		fh.setFormatter(new SimpleFormatter());
-		logger.addHandler(fh);
-		logger.setUseParentHandlers(false);
-	}
+    private void startLogger() throws IOException {
+        Thread.setDefaultUncaughtExceptionHandler((Thread t, Throwable e) -> showError(t, e));
+        File userHome = new File(System.getProperty("user.home"));
+        appDir = new File(userHome, ".feedcosts");
+        if (!appDir.exists()) {
+            appDir.mkdirs();
+        }
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+        fh = new FileHandler(appDir.getAbsolutePath() + "/" + formatter.format(LocalDateTime.now()) + ".log", 1000000l,
+                1, true);
+        fh.setFormatter(new SimpleFormatter());
+        logger.addHandler(fh);
+        logger.setUseParentHandlers(false);
+    }
 
 	public static void main(String[] args) {
 		launch(args);
