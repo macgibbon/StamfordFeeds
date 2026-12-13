@@ -302,7 +302,7 @@ public class MainController implements Initializable {
         FeedMix parentFeedMix = parentMixNode.getValue();
         Map<String, Double> updatedIngredients = new TreeMap<>(parentFeedMix.ingredients);
         updatedIngredients.remove(ingredientName);
-        model.updateFeedMix(new FeedMix(parentFeedMix.feedMixName, updatedIngredients));
+ //       model.updateFeedMix(new FeedMix(parentFeedMix.feedMixName, updatedIngredients));
         initializeFeedMixTable();
     }
 
@@ -401,10 +401,11 @@ public class MainController implements Initializable {
     @SuppressWarnings("unchecked")
     private void initializeFeedMixTable() {
         if (model.feedMixes.isEmpty()) {
-            defaultFeedMixes().forEach(model::createFeedMix);
+            defaultFeedMixes().forEach(feedMix -> model.feedMixes.put(feedMix.feedMixName, feedMix));
+            defaultIngredients().forEach(ingredient -> model.ingredients.put(ingredient.ingredient(), ingredient));
         }
         List<FeedMix> feedMixes = List.copyOf(model.feedMixes.values());
-        IngredientLookups lookups = buildIngredientLookups();
+   //     IngredientLookups lookups = buildIngredientLookups();
 
         configureFeedMixContextMenu();
 
@@ -418,8 +419,8 @@ public class MainController implements Initializable {
             if (ingredientName == null) {
                 return "";
             }
-            String description = lookups.descriptionByShortName().get(ingredientName);
-            return description == null ? "" : description;
+         //   String description = lookups.descriptionByShortName().get(ingredientName);
+            return "Description";
         });
 
         TreeTableColumn<FeedMix, Double> amountColumn = createNumberColumn("Amount (lbs)", 70, 90, 110,
@@ -432,7 +433,7 @@ public class MainController implements Initializable {
                     if (ingredientName == null || amount == null) {
                         return null;
                     }
-                    Double pricePerTon = lookups.priceByShortName().get(ingredientName);
+                    Double pricePerTon = 100.0;
                     if (pricePerTon == null) {
                         return null;
                     }
@@ -445,7 +446,7 @@ public class MainController implements Initializable {
             }
             FeedMix mix = item.getValue();
             return mix.ingredients.entrySet().stream().mapToDouble(entry -> {
-                Double pricePerTon = lookups.priceByShortName().get(entry.getKey());
+                Double pricePerTon = 100.0;
                 if (pricePerTon == null || entry.getValue() == null) {
                     return 0.0;
                 }
@@ -493,14 +494,7 @@ public class MainController implements Initializable {
         });
     }
 
-    private IngredientLookups buildIngredientLookups() {
-        Map<String, Double> priceByShortName = ingredientstable.getItems().stream()
-                .collect(Collectors.toMap(Ingredient::ingredient, Ingredient::pricePerTon, (a, b) -> b));
-        Map<String, String> descriptionByShortName = ingredientstable.getItems().stream()
-                .collect(Collectors.toMap(Ingredient::ingredient, Ingredient::description, (a, b) -> b));
-        return new IngredientLookups(priceByShortName, descriptionByShortName);
-    }
-
+   
     private static List<Ingredient> defaultIngredients() {
         return List.of(new Ingredient("Corn20", "Corn Meal (20%)", 300.00),
                 new Ingredient("SOY48", "Soybean Meal (48%)", 392.00),
