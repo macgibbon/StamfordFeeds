@@ -419,8 +419,8 @@ public class MainController implements Initializable {
             if (ingredientName == null) {
                 return "";
             }
-         //   String description = lookups.descriptionByShortName().get(ingredientName);
-            return "Description";
+            String description = model.ingredients.get(ingredientName).description();
+            return description;
         });
 
         TreeTableColumn<FeedMix, Double> amountColumn = createNumberColumn("Amount (lbs)", 70, 90, 110,
@@ -429,11 +429,11 @@ public class MainController implements Initializable {
         TreeTableColumn<FeedMix, Double> ingredientCostColumn = createNumberColumn("Contribution $/ton", 110,
                 130, 160, item -> {
                     String ingredientName = ingredientShortName(item);
-                    Double amount = ingredientAmount(item);
-                    if (ingredientName == null || amount == null) {
+                    if (ingredientName == null) {
                         return null;
                     }
-                    Double pricePerTon = 100.0;
+                    Double amount = ingredientAmount(item);
+                    Double pricePerTon = model.ingredients.get(ingredientName).pricePerTon();;
                     if (pricePerTon == null) {
                         return null;
                     }
@@ -446,7 +446,9 @@ public class MainController implements Initializable {
             }
             FeedMix mix = item.getValue();
             return mix.ingredients.entrySet().stream().mapToDouble(entry -> {
-                Double pricePerTon = 100.0;
+            	String ingredientName = entry.getKey();
+                Double pricePerTon = model.ingredients.get(ingredientName).pricePerTon();;
+              
                 if (pricePerTon == null || entry.getValue() == null) {
                     return 0.0;
                 }
@@ -497,9 +499,9 @@ public class MainController implements Initializable {
    
     private static List<Ingredient> defaultIngredients() {
         return List.of(new Ingredient("Corn20", "Corn Meal (20%)", 300.00),
-                new Ingredient("SOY48", "Soybean Meal (48%)", 392.00),
-                new Ingredient("CornP60", "Corn Protein Meal (60%)", 615.00),
-                new Ingredient("Oats", "Rolled Oats", 500.0), new Ingredient("Canola", "Canola Meal (48%)", 360.00));
+                new Ingredient("SOY48", "Soybean Meal (48%)", 400.00),
+                new Ingredient("CornP60", "Corn Protein Meal (60%)", 500.00),
+                new Ingredient("Oats", "Rolled Oats", 600.0), new Ingredient("Canola", "Canola Meal (48%)", 700.00));
     }
 
     private static List<FeedMix> defaultFeedMixes() {

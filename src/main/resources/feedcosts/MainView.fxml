@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="feedcosts.MainController">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="feedcosts.MainController">
 	<center>
 		<TabPane fx:id="tabpane" prefHeight="200.0" prefWidth="200.0" side="BOTTOM" tabClosingPolicy="UNAVAILABLE" BorderPane.alignment="CENTER">
 			<tabs>
@@ -41,7 +41,7 @@
 								<TreeTableView fx:id="feedmixtable" styleClass="zebra-table" BorderPane.alignment="CENTER" />
 							</center>
                      <top>
-                        <HBox prefHeight="100.0" prefWidth="200.0" spacing="20.0" BorderPane.alignment="CENTER">
+                        <HBox prefWidth="200.0" spacing="20.0" BorderPane.alignment="CENTER">
                            <children>
 							  <Button mnemonicParsing="false" onAction="#onAddFeedMix" text="Add Feed Mix" />
 							  <Button mnemonicParsing="false" onAction="#onDeleteFeedMix" text="Delete Feed Mix" />
