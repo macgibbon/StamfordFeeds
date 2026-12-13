@@ -16,31 +16,14 @@ public class Model {
 	
 	private Model() {
 		super();
-	}	
-	
-	// crude methods for feed mixes 	
-	public void createFeedMix( FeedMix feedMix) {
-		feedMixes.put(feedMix.feedMixName, feedMix);
 	}
-	
-	public FeedMix readFeedMix(String feedName) {
-		return feedMixes.get(feedName);
-	}
-	
-	public void updateFeedMix(FeedMix feedMix) {
-		feedMixes.put(feedMix.feedMixName, feedMix);
-	}
-	
-	public void deleteFeedMix(FeedMix feedMix) {
-		feedMixes.remove(feedMix.feedMixName);
-	}	
-	
-	public Ingredient getIngredient(String name) {
-		return ingredients.get(name);
-	}
-	
-	
-	
 
+	public void putFeedMix(FeedMix feedMix) {
+		feedMixes.put(feedMix.getFeedMixName(), feedMix);		
+	}
+
+	public void addFeedIngredient(FeedMix selectedFeedMix, FeedMixComponent feedMixComponent) {
+		selectedFeedMix.getIngredients().put(feedMixComponent.ingredient().ingredient(), feedMixComponent.lbs());		
+	}	
 	
 }

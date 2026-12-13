@@ -4,6 +4,14 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class FeedMix {
+	public String getFeedMixName() {
+		return feedMixName;
+	}
+
+	public TreeMap<String, Double> getIngredients() {
+		return ingredients;
+	}
+
 	String feedMixName;
 	TreeMap<String, Double> ingredients = new TreeMap<>();	
 	

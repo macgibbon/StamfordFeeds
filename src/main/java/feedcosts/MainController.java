@@ -38,13 +38,8 @@ import javafx.util.StringConverter;
 
 public class MainController implements Initializable {
     private static final double POUNDS_PER_TON = 2000.0;
+    
     private final Model model = Model.getInstance();
-
-    private record IngredientLookups(Map<String, Double> priceByShortName, Map<String, String> descriptionByShortName) {
-    }
-
-    private record FeedIngredientInput(String ingredientName, double amountLbs) {
-    }
 
     @FXML
     private TreeTableView<FeedMix> feedmixtable;
@@ -60,7 +55,6 @@ public class MainController implements Initializable {
 
     public void setCurrentDefaults(File currentDefaults) {
         // TODO Auto-generated method stub
-
     }
 
     @SuppressWarnings("unchecked")
@@ -201,7 +195,7 @@ public class MainController implements Initializable {
         });
 
         dialog.showAndWait().ifPresent(feedMix -> {
-            model.createFeedMix(feedMix);
+            model.putFeedMix(feedMix);
             initializeFeedMixTable();
         });
     }
@@ -234,12 +228,12 @@ public class MainController implements Initializable {
             return;
         }
 
-        Dialog<FeedIngredientInput> dialog = new Dialog<>();
+        Dialog<FeedMixComponent> dialog = new Dialog<>();
         dialog.setTitle("Add Feed Ingredient");
         dialog.setHeaderText("Add ingredient to " + selectedFeedMix.feedMixName);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
-        ComboBox<String> ingredientSelector = new ComboBox<>(FXCollections.observableArrayList(model.ingredients.keySet()));
+        ComboBox<Ingredient> ingredientSelector = new ComboBox<>(FXCollections.observableArrayList(model.ingredients.values()));
         ingredientSelector.getSelectionModel().selectFirst();
         TextField amountField = new TextField();
 
@@ -256,8 +250,8 @@ public class MainController implements Initializable {
             if (buttonType != ButtonType.OK) {
                 return null;
             }
-            String ingredientName = ingredientSelector.getValue();
-            if (ingredientName == null || ingredientName.isBlank()) {
+            Ingredient ingredient = ingredientSelector.getValue();
+            if (ingredient == null) {
                 showFeedIngredientInputError("Choose an ingredient.");
                 return null;
             }
@@ -272,7 +266,7 @@ public class MainController implements Initializable {
                     showFeedIngredientInputError("Amount must be greater than zero.");
                     return null;
                 }
-                return new FeedIngredientInput(ingredientName, amount);
+                return new FeedMixComponent(ingredient, amount);
             } catch (NumberFormatException ex) {
                 showFeedIngredientInputError("Amount must be a valid number.");
                 return null;
@@ -280,9 +274,7 @@ public class MainController implements Initializable {
         });
 
         dialog.showAndWait().ifPresent(input -> {
-            Map<String, Double> updatedIngredients = new TreeMap<>(selectedFeedMix.ingredients);
-            updatedIngredients.put(input.ingredientName(), input.amountLbs());
-            model.updateFeedMix(new FeedMix(selectedFeedMix.feedMixName, updatedIngredients));
+            model.addFeedIngredient(selectedFeedMix, input);
             initializeFeedMixTable();
         });
     }
