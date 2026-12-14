@@ -48,22 +48,19 @@ public class MainController implements Initializable {
 
     @FXML
     private TableView<Ingredient> ingredientstable;
-    
-
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         initializeIngredientsTable();
-        initializeFeedMixTable();
+        refreshFeedMixesTree();
     }
-
 
     @SuppressWarnings("unchecked")
     private void initializeIngredientsTable() {
         Model savedModel = Model.loadFromDisk();
         model.setFeedMixes(savedModel.getFeedMixes());
         model.setIngredients(savedModel.getIngredients());
-        refreshIngredientsTable();
+  
         ingredientstable.setEditable(true);       
         
         TableColumn<Ingredient, Object> ingredientColumn = new TableColumn<>("Ingredient");
@@ -74,10 +71,7 @@ public class MainController implements Initializable {
         TableColumn<Ingredient, Object> descriptionColumn = new TableColumn<>("Description");
         descriptionColumn.setCellValueFactory(data -> new SimpleObjectProperty<>(data.getValue().description()));
         descriptionColumn.setPrefWidth(estimatedDoubleHeaderWidth(descriptionColumn.getText()));
-        descriptionColumn.setCellFactory((data) -> new IngredientTableCell(data));
-          
-        ingredientstable.getColumns().clear();
-        ingredientstable.getColumns().addAll(ingredientColumn, descriptionColumn);       
+        descriptionColumn.setCellFactory((data) -> new IngredientTableCell(data)); 
         
         TableColumn<Ingredient, Double> pricePerTonColumn = new TableColumn<>("Price / Ton");
         pricePerTonColumn.setCellValueFactory(data -> new SimpleObjectProperty<>(data.getValue().pricePerTon()));
@@ -91,12 +85,14 @@ public class MainController implements Initializable {
             double updatedPrice = event.getNewValue();
             Ingredient updatedIngredient = new Ingredient(old.ingredient(), old.description(), updatedPrice);    
             model.ingredients.put(updatedIngredient.ingredient(), updatedIngredient);
-            initializeFeedMixTable();
+            refreshIngredientsTable();
+            refreshFeedMixesTree();
         });
-        ingredientstable.getColumns().add(pricePerTonColumn);
         
-        TableColumn<Ingredient, String> emptyColumn = new TableColumn<>("");
-        ingredientstable.getColumns().add(emptyColumn);
+        ingredientstable.getColumns().clear();        
+        TableColumn<Ingredient, String> emptyColumn = new TableColumn<>("");        
+        ingredientstable.getColumns().addAll(ingredientColumn, descriptionColumn, pricePerTonColumn,emptyColumn);    
+        refreshIngredientsTable();
     }
 
     @FXML
@@ -144,7 +140,7 @@ public class MainController implements Initializable {
         dialog.showAndWait().ifPresent(ingredient -> {
             model.ingredients.put(ingredient.ingredient(), ingredient);
             refreshIngredientsTable();
-            initializeFeedMixTable();
+            refreshFeedMixesTree();
         });
     }
 
@@ -157,7 +153,7 @@ public class MainController implements Initializable {
         }
         model.ingredients.remove(selectedIngredient.ingredient());
         refreshIngredientsTable();
-        initializeFeedMixTable();
+        refreshFeedMixesTree();
     }
 
     @FXML
@@ -193,7 +189,7 @@ public class MainController implements Initializable {
 
         dialog.showAndWait().ifPresent(feedMix -> {
             model.putFeedMix(feedMix);
-            initializeFeedMixTable();
+            refreshFeedMixesTree();
         });
     }
 
@@ -210,7 +206,7 @@ public class MainController implements Initializable {
             return;
         }
         model.feedMixes.remove(selectedFeedMix.feedMixName);
-        initializeFeedMixTable();
+        refreshFeedMixesTree();
     }
 
     @FXML
@@ -272,7 +268,7 @@ public class MainController implements Initializable {
 
         dialog.showAndWait().ifPresent(input -> {
             model.addFeedIngredient(selectedFeedMix, input);
-            initializeFeedMixTable();
+            refreshFeedMixesTree();
         });
     }
 
@@ -298,7 +294,7 @@ public class MainController implements Initializable {
 
         FeedMix parentFeedMix = parentMixNode.getValue();
         parentFeedMix.getIngredients().remove(ingredientName);
-        initializeFeedMixTable();
+        refreshFeedMixesTree();
     }
 
 
@@ -344,11 +340,7 @@ public class MainController implements Initializable {
     }
 
     @SuppressWarnings("unchecked")
-    private void initializeFeedMixTable() {
-    //    if (model.feedMixes.isEmpty()) {
-    //        defaultFeedMixes().forEach(feedMix -> model.feedMixes.put(feedMix.feedMixName, feedMix));
-    //        defaultIngredients().forEach(ingredient -> model.ingredients.put(ingredient.ingredient(), ingredient));
-    //    }
+    private void refreshFeedMixesTree() {
         List<FeedMix> feedMixes = List.copyOf(model.feedMixes.values());
   
         feedmixtable.getColumns().clear();

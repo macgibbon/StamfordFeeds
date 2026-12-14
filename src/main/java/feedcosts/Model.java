@@ -18,17 +18,15 @@ public class Model {
 
     
  
-    private static final Gson GSON = new GsonBuilder().setFormattingStyle(FormattingStyle.PRETTY).create();
     private static final Path APP_DATA_DIR = Path.of(System.getProperty("user.home"), ".feedcosts");
-
     private static final Path FEED_COSTS_FILE = APP_DATA_DIR.resolve("feedcost.json");
+
+    private static final Gson GSON = new GsonBuilder().setFormattingStyle(FormattingStyle.PRETTY).create();
     private static Model instance = new Model();
     
     public static Model getInstance() {
         return instance;
     }
-
-
 
     public static Model loadFromDisk() {
         try {
@@ -46,19 +44,21 @@ public class Model {
     }
 
     
+    public TreeMap<String, FeedMix> feedMixes = new TreeMap<>();
+
+    public TreeMap<String, Ingredient> ingredients = new TreeMap<>();
+
+
+
     private Model() {
         super();
         // TODO Auto-generated constructor stub
     }
 
-    public void setFeedMixes(TreeMap<String, FeedMix> feedMixes) {
-        this.feedMixes = feedMixes;
-    }
 
 
-
-    public void setIngredients(TreeMap<String, Ingredient> ingredients) {
-        this.ingredients = ingredients;
+    public void addFeedIngredient(FeedMix selectedFeedMix, FeedMixComponent feedMixComponent) {
+        selectedFeedMix.getIngredients().put(feedMixComponent.ingredient().ingredient(), feedMixComponent.lbs());
     }
 
 
@@ -67,24 +67,14 @@ public class Model {
         return feedMixes;
     }
 
-
-
     public TreeMap<String, Ingredient> getIngredients() {
         return ingredients;
     }
-
-    public TreeMap<String, FeedMix> feedMixes = new TreeMap<>();
-    public TreeMap<String, Ingredient> ingredients = new TreeMap<>();
-
-
     public void putFeedMix(FeedMix feedMix) {
         feedMixes.put(feedMix.getFeedMixName(), feedMix);
     }
 
-    public void addFeedIngredient(FeedMix selectedFeedMix, FeedMixComponent feedMixComponent) {
-        selectedFeedMix.getIngredients().put(feedMixComponent.ingredient().ingredient(), feedMixComponent.lbs());
-    }
-    
+
     public void save() throws IOException {
         JsonWriter writer = new JsonWriter(new BufferedWriter(new FileWriter(FEED_COSTS_FILE.toFile())));
         writer.setIndent("  "); // Set indentation for pretty printing
@@ -94,6 +84,14 @@ public class Model {
         } finally {
             writer.close();
         }
+    }
+
+    public void setFeedMixes(TreeMap<String, FeedMix> feedMixes) {
+        this.feedMixes = feedMixes;
+    }
+    
+    public void setIngredients(TreeMap<String, Ingredient> ingredients) {
+        this.ingredients = ingredients;
     }    
     
 
