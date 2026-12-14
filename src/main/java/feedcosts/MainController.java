@@ -1,13 +1,19 @@
 package feedcosts;
 
-import java.io.File;
+import static feedcosts.Alerts.showAddFeedIngredientWarning;
+import static feedcosts.Alerts.showDeleteFeedIngredientWarning;
+import static feedcosts.Alerts.showDeleteFeedMixWarning;
+import static feedcosts.Alerts.showDeleteWarning;
+import static feedcosts.Alerts.showFeedIngredientInputError;
+import static feedcosts.Alerts.showFeedMixInputError;
+import static feedcosts.Alerts.showInputError;
+
+import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
-import java.util.TreeMap;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -15,20 +21,16 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
-import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
-import javafx.scene.control.MenuItem;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeTableCell;
 import javafx.scene.control.TreeTableColumn;
-import javafx.scene.control.TreeTableRow;
 import javafx.scene.control.TreeTableView;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.layout.GridPane;
@@ -46,6 +48,8 @@ public class MainController implements Initializable {
 
     @FXML
     private TableView<Ingredient> ingredientstable;
+    
+
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -53,15 +57,16 @@ public class MainController implements Initializable {
         initializeFeedMixTable();
     }
 
-    public void setCurrentDefaults(File currentDefaults) {
-        // TODO Auto-generated method stub
-    }
 
     @SuppressWarnings("unchecked")
     private void initializeIngredientsTable() {
-        if (model.ingredients.isEmpty()) {
-            defaultIngredients().forEach(ingredient -> model.ingredients.put(ingredient.ingredient(), ingredient));
-        }
+      //  if (model.ingredients.isEmpty()) {
+     //       defaultIngredients().forEach(ingredient -> model.ingredients.put(ingredient.ingredient(), ingredient));
+     //   }
+        
+        Model savedModel = Model.loadFromDisk();
+        model.setFeedMixes(savedModel.getFeedMixes());
+        model.setIngredients(savedModel.getIngredients());
         refreshIngredientsTable();
         ingredientstable.setEditable(true);       
         
@@ -300,72 +305,26 @@ public class MainController implements Initializable {
         }
 
         FeedMix parentFeedMix = parentMixNode.getValue();
-        Map<String, Double> updatedIngredients = new TreeMap<>(parentFeedMix.ingredients);
-        updatedIngredients.remove(ingredientName);
- //       model.updateFeedMix(new FeedMix(parentFeedMix.feedMixName, updatedIngredients));
+        parentFeedMix.getIngredients().remove(ingredientName);
         initializeFeedMixTable();
     }
+
+
+
+    @FXML
+    private void onSaveCosts() throws IOException {
+        model.save();  
+    }
+
+   
+    
+  
 
     private void refreshIngredientsTable() {
         ingredientstable.setItems(FXCollections.observableArrayList(model.ingredients.values()));
     }
 
-    private void showInputError(String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("Invalid Ingredient");
-        alert.setHeaderText("Could not add ingredient");
-        alert.setContentText(message);
-        alert.showAndWait();
-    }
-
-    private void showDeleteWarning(String message) {
-        Alert alert = new Alert(Alert.AlertType.WARNING);
-        alert.setTitle("Delete Ingredient");
-        alert.setHeaderText("No ingredient selected");
-        alert.setContentText(message);
-        alert.showAndWait();
-    }
-
-    private void showFeedMixInputError(String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("Invalid Feed Mix");
-        alert.setHeaderText("Could not add feed mix");
-        alert.setContentText(message);
-        alert.showAndWait();
-    }
-
-    private void showDeleteFeedMixWarning(String message) {
-        Alert alert = new Alert(Alert.AlertType.WARNING);
-        alert.setTitle("Delete Feed Mix");
-        alert.setHeaderText("No feed mix selected");
-        alert.setContentText(message);
-        alert.showAndWait();
-    }
-
-    private void showAddFeedIngredientWarning(String message) {
-        Alert alert = new Alert(Alert.AlertType.WARNING);
-        alert.setTitle("Add Feed Ingredient");
-        alert.setHeaderText("Cannot add ingredient");
-        alert.setContentText(message);
-        alert.showAndWait();
-    }
-
-    private void showFeedIngredientInputError(String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("Invalid Feed Ingredient");
-        alert.setHeaderText("Could not add feed ingredient");
-        alert.setContentText(message);
-        alert.showAndWait();
-    }
-
-    private void showDeleteFeedIngredientWarning(String message) {
-        Alert alert = new Alert(Alert.AlertType.WARNING);
-        alert.setTitle("Delete Feed Ingredient");
-        alert.setHeaderText("Cannot delete ingredient");
-        alert.setContentText(message);
-        alert.showAndWait();
-    }
-
+ 
     private FeedMix resolveSelectedFeedMix() {
         TreeItem<FeedMix> selectedItem = feedmixtable.getSelectionModel().getSelectedItem();
         if (selectedItem == null) {
@@ -400,15 +359,12 @@ public class MainController implements Initializable {
 
     @SuppressWarnings("unchecked")
     private void initializeFeedMixTable() {
-        if (model.feedMixes.isEmpty()) {
-            defaultFeedMixes().forEach(feedMix -> model.feedMixes.put(feedMix.feedMixName, feedMix));
-            defaultIngredients().forEach(ingredient -> model.ingredients.put(ingredient.ingredient(), ingredient));
-        }
+    //    if (model.feedMixes.isEmpty()) {
+    //        defaultFeedMixes().forEach(feedMix -> model.feedMixes.put(feedMix.feedMixName, feedMix));
+    //        defaultIngredients().forEach(ingredient -> model.ingredients.put(ingredient.ingredient(), ingredient));
+    //    }
         List<FeedMix> feedMixes = List.copyOf(model.feedMixes.values());
-   //     IngredientLookups lookups = buildIngredientLookups();
-
-        configureFeedMixContextMenu();
-
+  
         feedmixtable.getColumns().clear();
         TreeTableColumn<FeedMix, String> feedMixNameColumn = createTextColumn("Feed Mix", 200,
                 item -> isMixRow(item) ? item.getValue().feedMixName : "");
@@ -454,7 +410,7 @@ public class MainController implements Initializable {
                 }
                 return (pricePerTon * entry.getValue()) / POUNDS_PER_TON;
             }).sum();
-        }, MainController::formatAmount);
+        }, MainController::formatCurrency);
 
         feedmixtable.getColumns().addAll(feedMixNameColumn, costColumn, shortNameColumn, ingredientColumn,
                 amountColumn, ingredientCostColumn, createSpacerColumn());
@@ -473,30 +429,7 @@ public class MainController implements Initializable {
         feedmixtable.setColumnResizePolicy(TreeTableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
     }
 
-    private void configureFeedMixContextMenu() {
-        feedmixtable.setRowFactory(tv -> {
-            TreeTableRow<FeedMix> row = new TreeTableRow<>();
-            MenuItem actionItem = new MenuItem("Action");
-            ContextMenu menu = new ContextMenu(actionItem);
-            actionItem.setOnAction(event -> {
-                TreeItem<FeedMix> selected = row.getTreeItem();
-                if (selected == null) {
-                    return;
-                }
-                if (selected.isLeaf()) {
-                    System.out.println("delete ingredient");
-                } else {
-                    System.out.println("add ingredient");
-                }
-            });
-            row.emptyProperty().addListener((obs, wasEmpty, isNowEmpty) -> {
-                row.setContextMenu(isNowEmpty ? null : menu);
-            });
-            return row;
-        });
-    }
-
-   
+    /*
     private static List<Ingredient> defaultIngredients() {
         return List.of(new Ingredient("Corn20", "Corn Meal (20%)", 300.00),
                 new Ingredient("SOY48", "Soybean Meal (48%)", 400.00),
@@ -509,6 +442,7 @@ public class MainController implements Initializable {
                 new FeedMix("MidDairyMix", Map.of("Corn20", 1500.0, "Oats", 300.0, "SOY48", 200.0)),
                 new FeedMix("HighDairyMix", Map.of("Corn20", 1400.0, "Oats", 200.0, "SOY48", 300.0, "CornP60", 200.0)));
     }
+    */
 
     private static TreeTableColumn<FeedMix, String> createTextColumn(String title, double prefWidth,
             Function<TreeItem<FeedMix>, String> resolver) {

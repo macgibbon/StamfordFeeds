@@ -1,0 +1,56 @@
+{
+  "feedMixes": {
+    "HighDairyMix": {
+      "feedMixName": "HighDairyMix",
+      "ingredients": {
+        "Corn20": 1400.0,
+        "CornP60": 200.0,
+        "Oats": 200.0,
+        "SOY48": 300.0
+      }
+    },
+    "MidDairyMix": {
+      "feedMixName": "MidDairyMix",
+      "ingredients": {
+        "Corn20": 1500.0,
+        "Oats": 300.0,
+        "SOY48": 200.0
+      }
+    },
+    "lowDairyMix": {
+      "feedMixName": "lowDairyMix",
+      "ingredients": {
+        "Corn20": 1500.0,
+        "Oats": 400.0,
+        "SOY48": 100.0
+      }
+    }
+  },
+  "ingredients": {
+    "Canola": {
+      "ingredient": "Canola",
+      "description": "Canola Meal (48%)",
+      "pricePerTon": 700.0
+    },
+    "Corn20": {
+      "ingredient": "Corn20",
+      "description": "Corn Meal (20%)",
+      "pricePerTon": 300.0
+    },
+    "CornP60": {
+      "ingredient": "CornP60",
+      "description": "Corn Protein Meal (60%)",
+      "pricePerTon": 500.0
+    },
+    "Oats": {
+      "ingredient": "Oats",
+      "description": "Rolled Oats",
+      "pricePerTon": 600.0
+    },
+    "SOY48": {
+      "ingredient": "SOY48",
+      "description": "Soybean Meal (48%)",
+      "pricePerTon": 400.0
+    }
+  }
+}

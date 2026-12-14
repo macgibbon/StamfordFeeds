@@ -35,14 +35,13 @@ public class MainApp extends Application {
 	private final Logger logger = Logger.getLogger(MainApp.class.getName());
 	private FileHandler fh = null;
 	private File appDir;
-	public File currentDefaults;
 	private SimpleStringProperty version = new SimpleStringProperty("Version 0.00");
 
 	@Override
 	public void start(Stage primaryStage) throws FileNotFoundException {
 		try {
 			startLogger();
-			// loadDefaults();
+
 			version.set("Feed Coster " + System.getProperty("jpackage.app-version", "Development"));
 
 			currentStage = primaryStage;
@@ -50,7 +49,6 @@ public class MainApp extends Application {
 			FXMLLoader loader = new FXMLLoader(resource);
 			BorderPane root = (BorderPane) loader.load();
 			controller = loader.getController();
-			controller.setCurrentDefaults(currentDefaults);
 			primaryStage.titleProperty().bind(version);
 
 			Rectangle2D primScreenBounds = Screen.getPrimary().getVisualBounds();
@@ -83,6 +81,14 @@ public class MainApp extends Application {
 
     private void startLogger() throws IOException {
         Thread.setDefaultUncaughtExceptionHandler((Thread t, Throwable e) -> showError(t, e));
+        File DES_DATA_DIR = Path.of(System.getProperty("user.home"), ".feedcosts").toFile();
+        if (!DES_DATA_DIR.exists()) {
+            DES_DATA_DIR.mkdirs();
+            File javaDir = new File(System.getProperty("java.home"));
+            Path defaultPath = new File(javaDir, "defaults").toPath();
+            List<Path> defaultPaths = List.of(Path.of("./defaults"), defaultPath);
+            defaultPaths.stream().findFirst().ifPresent(path -> deepCopy(path, DES_DATA_DIR.toPath()));
+        }
         File userHome = new File(System.getProperty("user.home"));
         appDir = new File(userHome, ".feedcosts");
         if (!appDir.exists()) {
@@ -117,34 +123,27 @@ public class MainApp extends Application {
 		Platform.runLater(() -> currentStage.close());
 	}
 
-	public static void copy(Path sourcePath, Path targetPath, Path source) {
-		Path target = targetPath.resolve(sourcePath.relativize(source));
-		if (!(target.toFile().exists())) {
-			try {
-				Files.copy(source, target);
-			} catch (IOException e) {
-				throw new RuntimeException(e);
-			}
-		}
-	}
+    
+    public static void copy(Path sourcePath, Path targetPath, Path source) {
+        Path target = targetPath.resolve(sourcePath.relativize(source));
+        if (!(target.toFile().exists())) {
+            try {
+                Files.copy(source, target);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+    }
 
-	public static void deepCopy(Path sourcePath, Path targetPath) {
-		try {
-			try (Stream<Path> stream = Files.walk(sourcePath)) {
-				stream.forEach(source -> copy(sourcePath, targetPath, source));
-			}
-		} catch (Exception e) {
-			throw new RuntimeException(e);
-		}
-	}
+    public static void deepCopy(Path sourcePath, Path targetPath) {
+        try {
+            try (Stream<Path> stream = Files.walk(sourcePath)) {
+                stream.forEach(source -> copy(sourcePath, targetPath, source));
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 
-	public void loadDefaults() throws Exception {
-		File javaDir = new File(System.getProperty("java.home"));
-		currentDefaults = new File(appDir, "currentDefaults");
-		currentDefaults.mkdirs();
-		Path defaultPath = new File(javaDir, "defaults").toPath();
-		List<Path> defaultPaths = List.of(Path.of("./defaults"), defaultPath);
-		defaultPaths.stream().findFirst().ifPresent(path -> deepCopy(path, currentDefaults.toPath()));
-	}
 
 }
