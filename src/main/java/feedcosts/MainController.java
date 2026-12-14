@@ -429,20 +429,7 @@ public class MainController implements Initializable {
         feedmixtable.setColumnResizePolicy(TreeTableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
     }
 
-    /*
-    private static List<Ingredient> defaultIngredients() {
-        return List.of(new Ingredient("Corn20", "Corn Meal (20%)", 300.00),
-                new Ingredient("SOY48", "Soybean Meal (48%)", 400.00),
-                new Ingredient("CornP60", "Corn Protein Meal (60%)", 500.00),
-                new Ingredient("Oats", "Rolled Oats", 600.0), new Ingredient("Canola", "Canola Meal (48%)", 700.00));
-    }
 
-    private static List<FeedMix> defaultFeedMixes() {
-        return List.of(new FeedMix("lowDairyMix", Map.of("Corn20", 1500.0, "Oats", 400.0, "SOY48", 100.0)),
-                new FeedMix("MidDairyMix", Map.of("Corn20", 1500.0, "Oats", 300.0, "SOY48", 200.0)),
-                new FeedMix("HighDairyMix", Map.of("Corn20", 1400.0, "Oats", 200.0, "SOY48", 300.0, "CornP60", 200.0)));
-    }
-    */
 
     private static TreeTableColumn<FeedMix, String> createTextColumn(String title, double prefWidth,
             Function<TreeItem<FeedMix>, String> resolver) {
