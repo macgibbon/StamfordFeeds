@@ -60,10 +60,6 @@ public class MainController implements Initializable {
 
     @SuppressWarnings("unchecked")
     private void initializeIngredientsTable() {
-      //  if (model.ingredients.isEmpty()) {
-     //       defaultIngredients().forEach(ingredient -> model.ingredients.put(ingredient.ingredient(), ingredient));
-     //   }
-        
         Model savedModel = Model.loadFromDisk();
         model.setFeedMixes(savedModel.getFeedMixes());
         model.setIngredients(savedModel.getIngredients());
@@ -72,19 +68,18 @@ public class MainController implements Initializable {
         
         TableColumn<Ingredient, Object> ingredientColumn = new TableColumn<>("Ingredient");
         ingredientColumn.setCellValueFactory(data -> new SimpleObjectProperty<>(data.getValue().ingredient()));
+        ingredientColumn.setPrefWidth(estimatedDoubleHeaderWidth(ingredientColumn.getText()));
+        ingredientColumn.setCellFactory((data) -> new IngredientTableCell(data));        
         
         TableColumn<Ingredient, Object> descriptionColumn = new TableColumn<>("Description");
         descriptionColumn.setCellValueFactory(data -> new SimpleObjectProperty<>(data.getValue().description()));
+        descriptionColumn.setPrefWidth(estimatedDoubleHeaderWidth(descriptionColumn.getText()));
+        descriptionColumn.setCellFactory((data) -> new IngredientTableCell(data));
           
         ingredientstable.getColumns().clear();
-        ingredientstable.getColumns().addAll(ingredientColumn, descriptionColumn);
-        for (TableColumn<Ingredient, ?> tc : ingredientstable.getColumns()) {
-            tc.setPrefWidth(estimatedDoubleHeaderWidth(tc.getText()));
-            TableColumn<Ingredient, Object> typedColumn = (TableColumn<Ingredient, Object>) tc;
-            typedColumn.setCellFactory((data) -> new IngredientTableCell(data));
-        }
+        ingredientstable.getColumns().addAll(ingredientColumn, descriptionColumn);       
         
-        TableColumn<Ingredient, Object> pricePerTonColumn = new TableColumn<>("Price / Ton");
+        TableColumn<Ingredient, Double> pricePerTonColumn = new TableColumn<>("Price / Ton");
         pricePerTonColumn.setCellValueFactory(data -> new SimpleObjectProperty<>(data.getValue().pricePerTon()));
         pricePerTonColumn.setPrefWidth(estimatedDoubleHeaderWidth("Price / Ton"));     
         pricePerTonColumn.setCellFactory(TextFieldTableCell.forTableColumn(stringToPriceConverter()));
@@ -93,11 +88,8 @@ public class MainController implements Initializable {
         pricePerTonColumn.setOnEditCommit(event -> {
             int row = event.getTablePosition().getRow();
             Ingredient old = ingredientstable.getItems().get(row);
-            Object raw = event.getNewValue();
-            double updatedPrice = raw instanceof Number number ? number.doubleValue()
-                    : Double.parseDouble(raw.toString());
-            Ingredient updatedIngredient = new Ingredient(old.ingredient(), old.description(), updatedPrice);
-            ingredientstable.getItems().set(row, updatedIngredient);
+            double updatedPrice = event.getNewValue();
+            Ingredient updatedIngredient = new Ingredient(old.ingredient(), old.description(), updatedPrice);    
             model.ingredients.put(updatedIngredient.ingredient(), updatedIngredient);
             initializeFeedMixTable();
         });
@@ -337,21 +329,15 @@ public class MainController implements Initializable {
         return mixNode.getValue();
     }
 
-    private StringConverter<Object> stringToPriceConverter() {
+    private StringConverter<Double> stringToPriceConverter() {
         return new StringConverter<>() {
             @Override
-            public String toString(Object value) {
-                if (value == null) {
-                    return "";
-                }
-                if (value instanceof Number number) {
-                    return formatAmount(number.doubleValue());
-                }
-                return value.toString();
+            public String toString(Double value) {
+                return formatAmount(value.doubleValue());
             }
 
             @Override
-            public Object fromString(String value) {
+            public Double fromString(String value) {
                 return Double.parseDouble(value.trim());
             }
         };

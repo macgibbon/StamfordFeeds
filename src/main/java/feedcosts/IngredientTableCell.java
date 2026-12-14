@@ -8,7 +8,6 @@ public class IngredientTableCell extends TableCell<Ingredient, Object> {
 	
 	public IngredientTableCell(TableColumn<Ingredient, Object> tc) {
 		super();
-		// TODO Auto-generated constructor stub
 	}
 	
 	@Override
@@ -20,12 +19,9 @@ public class IngredientTableCell extends TableCell<Ingredient, Object> {
         } else {
             String text = switch (item) {
                 case Number d -> { 
-              //      setAlignment(Pos.CENTER_RIGHT); 
                     yield String.format("%.2f", d);
                 }
                  default -> {
-                //     pseudoClassStateChanged(HI_LITE_COLUMN_PSEUDO_CLASS, true);                    
-                 //    setAlignment(Pos.CENTER_LEFT); 
                      yield item.toString();
                  }
             };
