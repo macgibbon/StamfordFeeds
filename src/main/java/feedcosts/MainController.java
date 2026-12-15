@@ -14,6 +14,9 @@ import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.function.Function;
 
+import javafx.beans.binding.Binding;
+import javafx.beans.binding.Bindings;
+import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
@@ -62,6 +65,9 @@ public class MainController implements Initializable {
         initializeIngredientsTable();
         initializeFeedMixTreeTable();
         btndeleteingredient.disableProperty().bind(ingredientstable.getSelectionModel().selectedItemProperty().isNull());
+        BooleanBinding isMixRowBinding = Bindings.createBooleanBinding(() -> isMixRow(feedmixtable.getSelectionModel().selectedItemProperty().get()), feedmixtable.getSelectionModel().selectedItemProperty());
+        btndeletefeedmix.disableProperty().bind(isMixRowBinding.not());
+        btndeletefeedingredient.disableProperty().bind(isMixRowBinding);
     }
 
     @SuppressWarnings("unchecked")
