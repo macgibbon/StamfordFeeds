@@ -145,7 +145,7 @@ class IngredientGuiTest extends MainViewGuiTest {
                     ingredientsTable,
                     new TablePosition<>(ingredientsTable, 0, priceColumn),
                     TableColumn.editCommitEvent(),
-                    "987.5");
+                    987.5);
             commitHandler.handle(event);
         });
         WaitForAsyncUtils.waitForFxEvents();

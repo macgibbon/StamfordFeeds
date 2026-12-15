@@ -201,10 +201,6 @@ public class MainController implements Initializable {
             return;
         }
         FeedMix selectedFeedMix = selectedItem.getValue();
-        if (selectedFeedMix == null) {
-            showDeleteFeedMixWarning("Select a feed mix row to delete.");
-            return;
-        }
         model.feedMixes.remove(selectedFeedMix.feedMixName);
         refreshFeedMixesTree();
     }
@@ -280,38 +276,21 @@ public class MainController implements Initializable {
             return;
         }
 
-        TreeItem<FeedMix> parentMixNode = selectedItem.getParent();
-        if (!isTopLevelMixRow(parentMixNode) || parentMixNode.getValue() == null) {
-            showDeleteFeedIngredientWarning("Could not resolve parent feed mix.");
-            return;
-        }
-
+        TreeItem<FeedMix> parentMixNode = selectedItem.getParent(); 
         String ingredientName = ingredientShortName(selectedItem);
-        if (ingredientName == null) {
-            showDeleteFeedIngredientWarning("Could not resolve selected ingredient.");
-            return;
-        }
-
         FeedMix parentFeedMix = parentMixNode.getValue();
         parentFeedMix.getIngredients().remove(ingredientName);
         refreshFeedMixesTree();
     }
-
-
 
     @FXML
     private void onSaveCosts() throws IOException {
         model.save();  
     }
 
-   
-    
-  
-
     private void refreshIngredientsTable() {
         ingredientstable.setItems(FXCollections.observableArrayList(model.ingredients.values()));
     }
-
  
     private FeedMix resolveSelectedFeedMix() {
         TreeItem<FeedMix> selectedItem = feedmixtable.getSelectionModel().getSelectedItem();
