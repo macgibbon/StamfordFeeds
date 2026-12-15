@@ -6,6 +6,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.TreeMap;
 
 import com.google.gson.FormattingStyle;
@@ -14,9 +15,11 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 
-public class Model {
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.collections.ObservableList;
+import javafx.scene.control.TreeItem;
 
-    
+public class Model {    
  
     private static final Path APP_DATA_DIR = Path.of(System.getProperty("user.home"), ".feedcosts");
     private static final Path FEED_COSTS_FILE = APP_DATA_DIR.resolve("feedcost.json");
@@ -42,26 +45,19 @@ public class Model {
             throw new RuntimeException("Error reading model from file: " + FEED_COSTS_FILE, e);
         }
     }
-
     
-    public TreeMap<String, FeedMix> feedMixes = new TreeMap<>();
-
-    public TreeMap<String, Ingredient> ingredients = new TreeMap<>();
-
-
+    private TreeMap<String, FeedMix> feedMixes = new TreeMap<>();
+    private TreeMap<String, Ingredient> ingredients = new TreeMap<>();
+    public transient ObservableList<Ingredient> ingredientList = javafx.collections.FXCollections.observableArrayList();
+    public transient SimpleObjectProperty<TreeItem<FeedMix>> root = new SimpleObjectProperty<>();
 
     private Model() {
         super();
-        // TODO Auto-generated constructor stub
     }
-
-
 
     public void addFeedIngredient(FeedMix selectedFeedMix, FeedMixComponent feedMixComponent) {
         selectedFeedMix.getIngredients().put(feedMixComponent.ingredient().ingredient(), feedMixComponent.lbs());
     }
-
-
 
     public TreeMap<String, FeedMix> getFeedMixes() {
         return feedMixes;
@@ -73,7 +69,6 @@ public class Model {
     public void putFeedMix(FeedMix feedMix) {
         feedMixes.put(feedMix.getFeedMixName(), feedMix);
     }
-
 
     public void save() throws IOException {
         JsonWriter writer = new JsonWriter(new BufferedWriter(new FileWriter(FEED_COSTS_FILE.toFile())));
@@ -88,11 +83,65 @@ public class Model {
 
     public void setFeedMixes(TreeMap<String, FeedMix> feedMixes) {
         this.feedMixes = feedMixes;
+        refreshFeedMixes();
     }
+
+	private void refreshFeedMixes() {
+		TreeItem<FeedMix> newroot = new TreeItem<>();
+        this.feedMixes.values().forEach(feedMix -> {
+            TreeItem<FeedMix> mixNode = new TreeItem<>(feedMix);
+            feedMix.ingredients.forEach((ingredientName, amount) -> {
+                FeedMix ingredientNode = new FeedMix(ingredientName, Map.of(ingredientName, amount));
+                mixNode.getChildren().add(new TreeItem<>(ingredientNode));
+            });
+            newroot.getChildren().add(mixNode);
+        });
+        root.set(newroot);
+	}
     
     public void setIngredients(TreeMap<String, Ingredient> ingredients) {
         this.ingredients = ingredients;
-    }    
-    
+        this.ingredientList.setAll(ingredients.values());
+        refreshFeedMixes();
+    }
+
+	public void put(String ingredient, Ingredient updatedIngredient) {
+		this.ingredients.put(ingredient, updatedIngredient);
+		this.ingredientList.setAll(ingredients.values());
+		refreshFeedMixes();
+	}
+
+	public void remove(String ingredient) {
+		this.ingredients.remove(ingredient);
+		this.ingredientList.setAll(ingredients.values());
+		refreshFeedMixes();
+	}
+
+	public Double getPriceTon(String ingredientName) {
+		return ingredients.get(ingredientName).pricePerTon();
+	}
+
+	public String getDescription(String ingredientName) {
+		return ingredients.get(ingredientName).description();
+	}
+
+	public void clearIngredients() {
+		ingredients.clear();
+		this.ingredientList.setAll(ingredients.values());
+		refreshFeedMixes();
+	}
+
+	public Ingredient getIngredient(String string) {
+		return ingredients.get(string);
+	}
+
+	public boolean containsFeedMix(String feedMixName) {
+		return feedMixes.containsKey(feedMixName);
+	}
+
+	public void removeFeedMix(String feedMixName) {
+		feedMixes.remove(feedMixName);		
+		refreshFeedMixes();
+	}
 
 }
