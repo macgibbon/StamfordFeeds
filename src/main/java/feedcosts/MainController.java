@@ -123,9 +123,9 @@ public class MainController implements Initializable {
             return description;
         });
 
-        TreeTableColumn<FeedMix, Double> amountColumn = createNumberColumn("Amount (lbs)", 70, 90, 110,  MainController::ingredientAmount, MainController::formatAmount);
+        TreeTableColumn<MyTreeNode, Double> amountColumn = createNumberColumn("Amount (lbs)", 70, 90, 110,  MainController::ingredientAmount, MainController::formatAmount);
 
-        TreeTableColumn<FeedMix, Double> ingredientCostColumn = createNumberColumn("Contribution $/ton", 110, 130, 160, item -> {
+        TreeTableColumn<MyTreeNode, Double> ingredientCostColumn = createNumberColumn("Contribution $/ton", 110, 130, 160, item -> {
                     String ingredientName = ingredientShortName(item);
                     if (ingredientName == null) {
                         return null;
@@ -138,7 +138,7 @@ public class MainController implements Initializable {
                     return (pricePerTon * amount) / POUNDS_PER_TON;
                 }, MainController::formatCurrency);
 
-        TreeTableColumn<FeedMix, Double> costColumn = createNumberColumn("Cost", 85, 100, 130, item -> {
+        TreeTableColumn<FeedMMyTreeNodeix, Double> costColumn = createNumberColumn("Cost", 85, 100, 130, item -> {
             if (!isMixRow(item)) {
                 return null;
             }
@@ -408,9 +408,9 @@ public class MainController implements Initializable {
         return column;
     }
 
-    private static TreeTableColumn<FeedMix, Double> createNumberColumn(String title, double minWidth, double prefWidth,
-            double maxWidth, Function<TreeItem<FeedMix>, Double> resolver, Function<Double, String> formatter) {
-        TreeTableColumn<FeedMix, Double> column = new TreeTableColumn<>(title);
+    private static TreeTableColumn<MyTreeNode, Double> createNumberColumn(String title, double minWidth, double prefWidth,
+            double maxWidth, Function<MyTreeNode, Double> resolver, Function<Double, String> formatter) {
+        TreeTableColumn<MyTreeNode, Double> column = new TreeTableColumn<>(title);
         column.setMinWidth(minWidth);
         column.setPrefWidth(prefWidth);
         column.setMaxWidth(maxWidth);
