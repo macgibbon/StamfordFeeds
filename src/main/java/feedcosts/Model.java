@@ -83,7 +83,11 @@ public class Model {
 
     public void setFeedMixes(TreeMap<String, FeedMix> feedMixes) {
         this.feedMixes = feedMixes;
-        TreeItem<FeedMix> newroot = new TreeItem<>();
+        refreshFeedMixes();
+    }
+
+	private void refreshFeedMixes() {
+		TreeItem<FeedMix> newroot = new TreeItem<>();
         this.feedMixes.values().forEach(feedMix -> {
             TreeItem<FeedMix> mixNode = new TreeItem<>(feedMix);
             feedMix.ingredients.forEach((ingredientName, amount) -> {
@@ -93,21 +97,24 @@ public class Model {
             newroot.getChildren().add(mixNode);
         });
         root.set(newroot);
-    }
+	}
     
     public void setIngredients(TreeMap<String, Ingredient> ingredients) {
         this.ingredients = ingredients;
         this.ingredientList.setAll(ingredients.values());
+        refreshFeedMixes();
     }
 
 	public void put(String ingredient, Ingredient updatedIngredient) {
 		this.ingredients.put(ingredient, updatedIngredient);
 		this.ingredientList.setAll(ingredients.values());
+		refreshFeedMixes();
 	}
 
 	public void remove(String ingredient) {
 		this.ingredients.remove(ingredient);
-		this.ingredientList.setAll(ingredients.values());		
+		this.ingredientList.setAll(ingredients.values());
+		refreshFeedMixes();
 	}
 
 	public Double getPriceTon(String ingredientName) {
@@ -120,7 +127,8 @@ public class Model {
 
 	public void clearIngredients() {
 		ingredients.clear();
-		this.ingredientList.setAll(ingredients.values());		
+		this.ingredientList.setAll(ingredients.values());
+		refreshFeedMixes();
 	}
 
 	public Ingredient getIngredient(String string) {
@@ -133,6 +141,7 @@ public class Model {
 
 	public void removeFeedMix(String feedMixName) {
 		feedMixes.remove(feedMixName);		
+		refreshFeedMixes();
 	}
 
 }

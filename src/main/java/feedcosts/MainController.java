@@ -10,17 +10,16 @@ import static feedcosts.Alerts.showInputError;
 
 import java.io.IOException;
 import java.net.URL;
-import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.function.Function;
 
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
@@ -48,12 +47,21 @@ public class MainController implements Initializable {
 
     @FXML
     private TableView<Ingredient> ingredientstable;
+    
+    @FXML
+    private Button btndeleteingredient;
+    
+    @FXML
+    private Button btndeletefeedmix;
+    
+    @FXML
+    private Button btndeletefeedingredient;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         initializeIngredientsTable();
-        ingredientstable.setItems(model.ingredientList);
         initializeFeedMixTreeTable();
+        btndeleteingredient.disableProperty().bind(ingredientstable.getSelectionModel().selectedItemProperty().isNull());
     }
 
     @SuppressWarnings("unchecked")
@@ -91,7 +99,8 @@ public class MainController implements Initializable {
         
         ingredientstable.getColumns().clear();        
         TableColumn<Ingredient, String> emptyColumn = new TableColumn<>("");        
-        ingredientstable.getColumns().addAll(ingredientColumn, descriptionColumn, pricePerTonColumn,emptyColumn);    
+        ingredientstable.getColumns().addAll(ingredientColumn, descriptionColumn, pricePerTonColumn,emptyColumn);  
+        ingredientstable.setItems(model.ingredientList);
     }
     
     @SuppressWarnings("unchecked")
@@ -189,8 +198,8 @@ public class MainController implements Initializable {
         });
 
         dialog.showAndWait().ifPresent(ingredient -> {
-            model.put(ingredient.ingredient(), ingredient);
-            initializeFeedMixTreeTable();
+            model.put(null, ingredient);
+         
         });
     }
 
