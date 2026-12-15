@@ -53,7 +53,7 @@ public class MainController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         initializeIngredientsTable();
         ingredientstable.setItems(model.ingredientList);
-        refreshFeedMixesTree();
+        initializeFeedMixTreeTable();
     }
 
     @SuppressWarnings("unchecked")
@@ -86,13 +86,65 @@ public class MainController implements Initializable {
             double updatedPrice = event.getNewValue();
             Ingredient updatedIngredient = new Ingredient(old.ingredient(), old.description(), updatedPrice);    
             model.put(updatedIngredient.ingredient(), updatedIngredient);
-            refreshFeedMixesTree();
+            initializeFeedMixTreeTable();
         });
         
         ingredientstable.getColumns().clear();        
         TableColumn<Ingredient, String> emptyColumn = new TableColumn<>("");        
         ingredientstable.getColumns().addAll(ingredientColumn, descriptionColumn, pricePerTonColumn,emptyColumn);    
     }
+    
+    @SuppressWarnings("unchecked")
+    private void initializeFeedMixTreeTable() { 
+        feedmixtable.getColumns().clear();
+        TreeTableColumn<FeedMix, String> feedMixNameColumn = createTextColumn("Feed Mix", 200, item -> isMixRow(item) ? item.getValue().feedMixName : "");
+        TreeTableColumn<FeedMix, String> shortNameColumn = createTextColumn("Ingredient", 90,  item -> ingredientShortName(item));
+        TreeTableColumn<FeedMix, String> ingredientColumn = createTextColumn("Description", 270, item -> {
+            String ingredientName = ingredientShortName(item);
+            if (ingredientName == null) {
+                return "";
+            }
+            String description = model.getDescription(ingredientName);
+            return description;
+        });
+
+        TreeTableColumn<FeedMix, Double> amountColumn = createNumberColumn("Amount (lbs)", 70, 90, 110,  MainController::ingredientAmount, MainController::formatAmount);
+
+        TreeTableColumn<FeedMix, Double> ingredientCostColumn = createNumberColumn("Contribution $/ton", 110, 130, 160, item -> {
+                    String ingredientName = ingredientShortName(item);
+                    if (ingredientName == null) {
+                        return null;
+                    }
+                    Double amount = ingredientAmount(item);
+                    Double pricePerTon = model.getPriceTon(ingredientName);
+                    if (pricePerTon == null) {
+                        return null;
+                    }
+                    return (pricePerTon * amount) / POUNDS_PER_TON;
+                }, MainController::formatCurrency);
+
+        TreeTableColumn<FeedMix, Double> costColumn = createNumberColumn("Cost", 85, 100, 130, item -> {
+            if (!isMixRow(item)) {
+                return null;
+            }
+            FeedMix mix = item.getValue();
+            return mix.ingredients.entrySet().stream().mapToDouble(entry -> {
+            	String ingredientName = entry.getKey();
+                Double pricePerTon = model.getPriceTon(ingredientName);;
+              
+                if (pricePerTon == null || entry.getValue() == null) {
+                    return 0.0;
+                }
+                return (pricePerTon * entry.getValue()) / POUNDS_PER_TON;
+            }).sum();
+        }, MainController::formatCurrency);
+
+        feedmixtable.getColumns().addAll(feedMixNameColumn, costColumn, shortNameColumn, ingredientColumn, amountColumn, ingredientCostColumn, createSpacerColumn());      
+        feedmixtable.rootProperty().bind(model.root);
+        feedmixtable.setShowRoot(false);
+        feedmixtable.setColumnResizePolicy(TreeTableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+    }
+
 
     @FXML
     private void onAddIngredient() {
@@ -138,7 +190,7 @@ public class MainController implements Initializable {
 
         dialog.showAndWait().ifPresent(ingredient -> {
             model.put(ingredient.ingredient(), ingredient);
-            refreshFeedMixesTree();
+            initializeFeedMixTreeTable();
         });
     }
 
@@ -150,7 +202,7 @@ public class MainController implements Initializable {
             return;
         }
         model.remove(selectedIngredient.ingredient());
-        refreshFeedMixesTree();
+        initializeFeedMixTreeTable();
     }
 
     @FXML
@@ -177,7 +229,7 @@ public class MainController implements Initializable {
                 showFeedMixInputError("Feed mix name is required.");
                 return null;
             }
-            if (model.feedMixes.containsKey(feedMixName)) {
+            if (model.containsFeedMix(feedMixName)) {
                 showFeedMixInputError("Feed mix name already exists.");
                 return null;
             }
@@ -186,7 +238,7 @@ public class MainController implements Initializable {
 
         dialog.showAndWait().ifPresent(feedMix -> {
             model.putFeedMix(feedMix);
-            refreshFeedMixesTree();
+            initializeFeedMixTreeTable();
         });
     }
 
@@ -202,8 +254,8 @@ public class MainController implements Initializable {
             showDeleteFeedMixWarning("Select a feed mix row to delete.");
             return;
         }
-        model.feedMixes.remove(selectedFeedMix.feedMixName);
-        refreshFeedMixesTree();
+        model.removeFeedMix(selectedFeedMix.feedMixName);
+        initializeFeedMixTreeTable();
     }
 
     @FXML
@@ -265,7 +317,7 @@ public class MainController implements Initializable {
 
         dialog.showAndWait().ifPresent(input -> {
             model.addFeedIngredient(selectedFeedMix, input);
-            refreshFeedMixesTree();
+            initializeFeedMixTreeTable();
         });
     }
 
@@ -291,7 +343,7 @@ public class MainController implements Initializable {
 
         FeedMix parentFeedMix = parentMixNode.getValue();
         parentFeedMix.getIngredients().remove(ingredientName);
-        refreshFeedMixesTree();
+        initializeFeedMixTreeTable();
     }
 
 
@@ -327,74 +379,7 @@ public class MainController implements Initializable {
         };
     }
 
-    @SuppressWarnings("unchecked")
-    private void refreshFeedMixesTree() {
-        List<FeedMix> feedMixes = List.copyOf(model.feedMixes.values());
   
-        feedmixtable.getColumns().clear();
-        TreeTableColumn<FeedMix, String> feedMixNameColumn = createTextColumn("Feed Mix", 200,
-                item -> isMixRow(item) ? item.getValue().feedMixName : "");
-        TreeTableColumn<FeedMix, String> shortNameColumn = createTextColumn("Ingredient", 90,
-                item -> ingredientShortName(item));
-        TreeTableColumn<FeedMix, String> ingredientColumn = createTextColumn("Description", 270, item -> {
-            String ingredientName = ingredientShortName(item);
-            if (ingredientName == null) {
-                return "";
-            }
-            String description = model.getDescription(ingredientName);
-            return description;
-        });
-
-        TreeTableColumn<FeedMix, Double> amountColumn = createNumberColumn("Amount (lbs)", 70, 90, 110,
-                MainController::ingredientAmount, MainController::formatAmount);
-
-        TreeTableColumn<FeedMix, Double> ingredientCostColumn = createNumberColumn("Contribution $/ton", 110,
-                130, 160, item -> {
-                    String ingredientName = ingredientShortName(item);
-                    if (ingredientName == null) {
-                        return null;
-                    }
-                    Double amount = ingredientAmount(item);
-                    Double pricePerTon = model.getPriceTon(ingredientName);
-                    if (pricePerTon == null) {
-                        return null;
-                    }
-                    return (pricePerTon * amount) / POUNDS_PER_TON;
-                }, MainController::formatCurrency);
-
-        TreeTableColumn<FeedMix, Double> costColumn = createNumberColumn("Cost", 85, 100, 130, item -> {
-            if (!isMixRow(item)) {
-                return null;
-            }
-            FeedMix mix = item.getValue();
-            return mix.ingredients.entrySet().stream().mapToDouble(entry -> {
-            	String ingredientName = entry.getKey();
-                Double pricePerTon = model.getPriceTon(ingredientName);;
-              
-                if (pricePerTon == null || entry.getValue() == null) {
-                    return 0.0;
-                }
-                return (pricePerTon * entry.getValue()) / POUNDS_PER_TON;
-            }).sum();
-        }, MainController::formatCurrency);
-
-        feedmixtable.getColumns().addAll(feedMixNameColumn, costColumn, shortNameColumn, ingredientColumn,
-                amountColumn, ingredientCostColumn, createSpacerColumn());
-
-        TreeItem<FeedMix> root = new TreeItem<>();
-        feedMixes.forEach(feedMix -> {
-            TreeItem<FeedMix> mixNode = new TreeItem<>(feedMix);
-            feedMix.ingredients.forEach((ingredientName, amount) -> {
-                FeedMix ingredientNode = new FeedMix(ingredientName, Map.of(ingredientName, amount));
-                mixNode.getChildren().add(new TreeItem<>(ingredientNode));
-            });
-            root.getChildren().add(mixNode);
-        });
-        feedmixtable.setRoot(root);
-        feedmixtable.setShowRoot(false);
-        feedmixtable.setColumnResizePolicy(TreeTableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
-    }
-
 
 
     private static TreeTableColumn<FeedMix, String> createTextColumn(String title, double prefWidth,

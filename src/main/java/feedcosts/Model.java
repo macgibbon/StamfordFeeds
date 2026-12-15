@@ -6,6 +6,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.TreeMap;
 
 import com.google.gson.FormattingStyle;
@@ -14,11 +15,11 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.ObservableList;
+import javafx.scene.control.TreeItem;
 
-public class Model {
-
-    
+public class Model {    
  
     private static final Path APP_DATA_DIR = Path.of(System.getProperty("user.home"), ".feedcosts");
     private static final Path FEED_COSTS_FILE = APP_DATA_DIR.resolve("feedcost.json");
@@ -45,10 +46,10 @@ public class Model {
         }
     }
     
-    public TreeMap<String, FeedMix> feedMixes = new TreeMap<>();
-
+    private TreeMap<String, FeedMix> feedMixes = new TreeMap<>();
     private TreeMap<String, Ingredient> ingredients = new TreeMap<>();
-    public ObservableList<Ingredient> ingredientList = javafx.collections.FXCollections.observableArrayList();
+    public transient ObservableList<Ingredient> ingredientList = javafx.collections.FXCollections.observableArrayList();
+    public transient SimpleObjectProperty<TreeItem<FeedMix>> root = new SimpleObjectProperty<>();
 
     private Model() {
         super();
@@ -82,6 +83,16 @@ public class Model {
 
     public void setFeedMixes(TreeMap<String, FeedMix> feedMixes) {
         this.feedMixes = feedMixes;
+        TreeItem<FeedMix> newroot = new TreeItem<>();
+        this.feedMixes.values().forEach(feedMix -> {
+            TreeItem<FeedMix> mixNode = new TreeItem<>(feedMix);
+            feedMix.ingredients.forEach((ingredientName, amount) -> {
+                FeedMix ingredientNode = new FeedMix(ingredientName, Map.of(ingredientName, amount));
+                mixNode.getChildren().add(new TreeItem<>(ingredientNode));
+            });
+            newroot.getChildren().add(mixNode);
+        });
+        root.set(newroot);
     }
     
     public void setIngredients(TreeMap<String, Ingredient> ingredients) {
@@ -114,6 +125,14 @@ public class Model {
 
 	public Ingredient getIngredient(String string) {
 		return ingredients.get(string);
+	}
+
+	public boolean containsFeedMix(String feedMixName) {
+		return feedMixes.containsKey(feedMixName);
+	}
+
+	public void removeFeedMix(String feedMixName) {
+		feedMixes.remove(feedMixName);		
 	}
 
 }
