@@ -49,14 +49,14 @@ public class Model {
     private TreeMap<String, FeedMix> feedMixes = new TreeMap<>();
     private TreeMap<String, Ingredient> ingredients = new TreeMap<>();
     public transient ObservableList<Ingredient> ingredientList = javafx.collections.FXCollections.observableArrayList();
-    public transient SimpleObjectProperty<TreeItem<FeedMix>> root = new SimpleObjectProperty<>();
+    public transient SimpleObjectProperty<TreeItem<MyTreeNode>> root = new SimpleObjectProperty<>();
 
     private Model() {
         super();
     }
 
     public void addFeedIngredient(FeedMix selectedFeedMix, FeedMixComponent feedMixComponent) {
-        selectedFeedMix.getIngredients().put(feedMixComponent.ingredient().ingredient(), feedMixComponent.lbs());
+        selectedFeedMix.getIngredients().put(feedMixComponent.ingredientName(), feedMixComponent.lbs());
     }
 
     public TreeMap<String, FeedMix> getFeedMixes() {
@@ -87,14 +87,14 @@ public class Model {
     }
 
 	private void refreshFeedMixes() {
-		TreeItem<FeedMix> newroot = new TreeItem<>();
+		TreeItem<MyTreeNode> newroot = new TreeItem<>(null);
         this.feedMixes.values().forEach(feedMix -> {
-            TreeItem<FeedMix> mixNode = new TreeItem<>(feedMix);
-            feedMix.ingredients.forEach((ingredientName, amount) -> {
-                FeedMix ingredientNode = new FeedMix(ingredientName, Map.of(ingredientName, amount));
-                mixNode.getChildren().add(new TreeItem<>(ingredientNode));
-            });
+            TreeItem<MyTreeNode> mixNode = new TreeItem<>(feedMix);
             newroot.getChildren().add(mixNode);
+            feedMix.ingredients.forEach((ingredientName, amount) -> {
+                FeedMixComponent fcm = new  FeedMixComponent(ingredientName, amount);
+                mixNode.getChildren().add(new TreeItem<MyTreeNode>(fcm));
+            });            
         });
         root.set(newroot);
 	}

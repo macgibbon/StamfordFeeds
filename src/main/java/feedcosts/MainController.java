@@ -46,7 +46,7 @@ public class MainController implements Initializable {
     private final Model model = Model.getInstance();
 
     @FXML
-    private TreeTableView<FeedMix> feedmixtable;
+    private TreeTableView<MyTreeNode> feedmixtable;
 
     @FXML
     private TableView<Ingredient> ingredientstable;
@@ -65,9 +65,9 @@ public class MainController implements Initializable {
         initializeIngredientsTable();
         initializeFeedMixTreeTable();
         btndeleteingredient.disableProperty().bind(ingredientstable.getSelectionModel().selectedItemProperty().isNull());
-        BooleanBinding isMixRowBinding = Bindings.createBooleanBinding(() -> isMixRow(feedmixtable.getSelectionModel().selectedItemProperty().get()), feedmixtable.getSelectionModel().selectedItemProperty());
-        btndeletefeedmix.disableProperty().bind(isMixRowBinding.not());
-        btndeletefeedingredient.disableProperty().bind(isMixRowBinding);
+  //      BooleanBinding isMixRowBinding = Bindings.createBooleanBinding(() -> isMixRow(feedmixtable.getSelectionModel().selectedItemProperty().get()), feedmixtable.getSelectionModel().selectedItemProperty());
+   //     btndeletefeedmix.disableProperty().bind(isMixRowBinding.not());
+    //    btndeletefeedingredient.disableProperty().bind(isMixRowBinding);
     }
 
     @SuppressWarnings("unchecked")
@@ -79,7 +79,7 @@ public class MainController implements Initializable {
         ingredientstable.setEditable(true);       
         
         TableColumn<Ingredient, Object> ingredientColumn = new TableColumn<>("Ingredient");
-        ingredientColumn.setCellValueFactory(data -> new SimpleObjectProperty<>(data.getValue().ingredient()));
+        ingredientColumn.setCellValueFactory(data -> new SimpleObjectProperty<>(data.getValue().name()));
         ingredientColumn.setPrefWidth(estimatedDoubleHeaderWidth(ingredientColumn.getText()));
         ingredientColumn.setCellFactory((data) -> new IngredientTableCell(data));        
         
@@ -98,8 +98,8 @@ public class MainController implements Initializable {
             int row = event.getTablePosition().getRow();
             Ingredient old = ingredientstable.getItems().get(row);
             double updatedPrice = event.getNewValue();
-            Ingredient updatedIngredient = new Ingredient(old.ingredient(), old.description(), updatedPrice);    
-            model.put(updatedIngredient.ingredient(), updatedIngredient);
+            Ingredient updatedIngredient = new Ingredient(old.name(), old.description(), updatedPrice);    
+            model.put(updatedIngredient.name(), updatedIngredient);
             initializeFeedMixTreeTable();
         });
         
@@ -216,7 +216,7 @@ public class MainController implements Initializable {
             showDeleteWarning("Select an ingredient to delete.");
             return;
         }
-        model.remove(selectedIngredient.ingredient());
+        model.remove(selectedIngredient.name());
         initializeFeedMixTreeTable();
     }
 

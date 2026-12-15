@@ -3,7 +3,7 @@ package feedcosts;
 import java.util.Map;
 import java.util.TreeMap;
 
-public class FeedMix {
+public final class FeedMix implements MyTreeNode{
 	public String getFeedMixName() {
 		return feedMixName;
 	}

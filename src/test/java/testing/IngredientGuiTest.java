@@ -103,13 +103,13 @@ class IngredientGuiTest extends MainViewGuiTest {
         int before = ingredientsTable.getItems().size();
         Ingredient firstIngredient = ingredientsTable.getItems().get(0);
 
-        clickOn(firstIngredient.ingredient());
+        clickOn(firstIngredient.name());
         clickOn("Delete Ingredient");
 
         WaitForAsyncUtils.waitForFxEvents();
 
         assertEquals(before - 1, ingredientsTable.getItems().size());
-        assertNull(Model.getInstance().getIngredient(firstIngredient.ingredient()));
+        assertNull(Model.getInstance().getIngredient(firstIngredient.name()));
     }
 
     @Test
@@ -136,7 +136,7 @@ class IngredientGuiTest extends MainViewGuiTest {
     void editIngredientPriceUpdatesModel() {
         TableView<Ingredient> ingredientsTable = lookup("#ingredientstable").queryTableView();
         Ingredient firstIngredient = ingredientsTable.getItems().get(0);
-        String ingredientName = firstIngredient.ingredient();
+        String ingredientName = firstIngredient.name();
 
         interact(() -> {
             TableColumn priceColumn = ingredientsTable.getColumns().get(2);
