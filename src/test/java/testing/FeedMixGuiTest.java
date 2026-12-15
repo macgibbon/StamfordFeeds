@@ -265,7 +265,7 @@ class FeedMixGuiTest extends MainViewGuiTest {
         TreeItem<FeedMix> mixNode = feedMixTable.getRoot().getChildren().get(0);
         interact(() -> {
             feedMixTable.getSelectionModel().select(mixNode);
-            Model.getInstance().ingredients.clear();
+            Model.getInstance().clearIngredients();
         });
         WaitForAsyncUtils.waitForFxEvents();
 

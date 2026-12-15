@@ -52,6 +52,7 @@ public class MainController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         initializeIngredientsTable();
+        ingredientstable.setItems(model.ingredientList);
         refreshFeedMixesTree();
     }
 
@@ -84,15 +85,13 @@ public class MainController implements Initializable {
             Ingredient old = ingredientstable.getItems().get(row);
             double updatedPrice = event.getNewValue();
             Ingredient updatedIngredient = new Ingredient(old.ingredient(), old.description(), updatedPrice);    
-            model.ingredients.put(updatedIngredient.ingredient(), updatedIngredient);
-            refreshIngredientsTable();
+            model.put(updatedIngredient.ingredient(), updatedIngredient);
             refreshFeedMixesTree();
         });
         
         ingredientstable.getColumns().clear();        
         TableColumn<Ingredient, String> emptyColumn = new TableColumn<>("");        
         ingredientstable.getColumns().addAll(ingredientColumn, descriptionColumn, pricePerTonColumn,emptyColumn);    
-        refreshIngredientsTable();
     }
 
     @FXML
@@ -138,8 +137,7 @@ public class MainController implements Initializable {
         });
 
         dialog.showAndWait().ifPresent(ingredient -> {
-            model.ingredients.put(ingredient.ingredient(), ingredient);
-            refreshIngredientsTable();
+            model.put(ingredient.ingredient(), ingredient);
             refreshFeedMixesTree();
         });
     }
@@ -151,8 +149,7 @@ public class MainController implements Initializable {
             showDeleteWarning("Select an ingredient to delete.");
             return;
         }
-        model.ingredients.remove(selectedIngredient.ingredient());
-        refreshIngredientsTable();
+        model.remove(selectedIngredient.ingredient());
         refreshFeedMixesTree();
     }
 
@@ -216,7 +213,7 @@ public class MainController implements Initializable {
             showAddFeedIngredientWarning("Select a feed mix row first.");
             return;
         }
-        if (model.ingredients.isEmpty()) {
+        if (model.ingredientList.isEmpty()) {
             showAddFeedIngredientWarning("No ingredients available. Add ingredients first.");
             return;
         }
@@ -226,7 +223,7 @@ public class MainController implements Initializable {
         dialog.setHeaderText("Add ingredient to " + selectedFeedMix.feedMixName);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
-        ComboBox<Ingredient> ingredientSelector = new ComboBox<>(FXCollections.observableArrayList(model.ingredients.values()));
+        ComboBox<Ingredient> ingredientSelector = new ComboBox<>(model.ingredientList);
         ingredientSelector.getSelectionModel().selectFirst();
         TextField amountField = new TextField();
 
@@ -303,15 +300,6 @@ public class MainController implements Initializable {
     private void onSaveCosts() throws IOException {
         model.save();  
     }
-
-   
-    
-  
-
-    private void refreshIngredientsTable() {
-        ingredientstable.setItems(FXCollections.observableArrayList(model.ingredients.values()));
-    }
-
  
     private FeedMix resolveSelectedFeedMix() {
         TreeItem<FeedMix> selectedItem = feedmixtable.getSelectionModel().getSelectedItem();
@@ -353,7 +341,7 @@ public class MainController implements Initializable {
             if (ingredientName == null) {
                 return "";
             }
-            String description = model.ingredients.get(ingredientName).description();
+            String description = model.getDescription(ingredientName);
             return description;
         });
 
@@ -367,7 +355,7 @@ public class MainController implements Initializable {
                         return null;
                     }
                     Double amount = ingredientAmount(item);
-                    Double pricePerTon = model.ingredients.get(ingredientName).pricePerTon();;
+                    Double pricePerTon = model.getPriceTon(ingredientName);
                     if (pricePerTon == null) {
                         return null;
                     }
@@ -381,7 +369,7 @@ public class MainController implements Initializable {
             FeedMix mix = item.getValue();
             return mix.ingredients.entrySet().stream().mapToDouble(entry -> {
             	String ingredientName = entry.getKey();
-                Double pricePerTon = model.ingredients.get(ingredientName).pricePerTon();;
+                Double pricePerTon = model.getPriceTon(ingredientName);;
               
                 if (pricePerTon == null || entry.getValue() == null) {
                     return 0.0;

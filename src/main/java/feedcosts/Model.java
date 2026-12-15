@@ -14,6 +14,8 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 
+import javafx.collections.ObservableList;
+
 public class Model {
 
     
@@ -42,26 +44,19 @@ public class Model {
             throw new RuntimeException("Error reading model from file: " + FEED_COSTS_FILE, e);
         }
     }
-
     
     public TreeMap<String, FeedMix> feedMixes = new TreeMap<>();
 
-    public TreeMap<String, Ingredient> ingredients = new TreeMap<>();
-
-
+    private TreeMap<String, Ingredient> ingredients = new TreeMap<>();
+    public ObservableList<Ingredient> ingredientList = javafx.collections.FXCollections.observableArrayList();
 
     private Model() {
         super();
-        // TODO Auto-generated constructor stub
     }
-
-
 
     public void addFeedIngredient(FeedMix selectedFeedMix, FeedMixComponent feedMixComponent) {
         selectedFeedMix.getIngredients().put(feedMixComponent.ingredient().ingredient(), feedMixComponent.lbs());
     }
-
-
 
     public TreeMap<String, FeedMix> getFeedMixes() {
         return feedMixes;
@@ -73,7 +68,6 @@ public class Model {
     public void putFeedMix(FeedMix feedMix) {
         feedMixes.put(feedMix.getFeedMixName(), feedMix);
     }
-
 
     public void save() throws IOException {
         JsonWriter writer = new JsonWriter(new BufferedWriter(new FileWriter(FEED_COSTS_FILE.toFile())));
@@ -92,7 +86,34 @@ public class Model {
     
     public void setIngredients(TreeMap<String, Ingredient> ingredients) {
         this.ingredients = ingredients;
-    }    
-    
+        this.ingredientList.setAll(ingredients.values());
+    }
+
+	public void put(String ingredient, Ingredient updatedIngredient) {
+		this.ingredients.put(ingredient, updatedIngredient);
+		this.ingredientList.setAll(ingredients.values());
+	}
+
+	public void remove(String ingredient) {
+		this.ingredients.remove(ingredient);
+		this.ingredientList.setAll(ingredients.values());		
+	}
+
+	public Double getPriceTon(String ingredientName) {
+		return ingredients.get(ingredientName).pricePerTon();
+	}
+
+	public String getDescription(String ingredientName) {
+		return ingredients.get(ingredientName).description();
+	}
+
+	public void clearIngredients() {
+		ingredients.clear();
+		this.ingredientList.setAll(ingredients.values());		
+	}
+
+	public Ingredient getIngredient(String string) {
+		return ingredients.get(string);
+	}
 
 }

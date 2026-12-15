@@ -37,7 +37,7 @@ class IngredientGuiTest extends MainViewGuiTest {
         WaitForAsyncUtils.waitForFxEvents();
 
         assertEquals(before + 1, ingredientsTable.getItems().size());
-        assertNotNull(Model.getInstance().ingredients.get("Barley"));
+        assertNotNull(Model.getInstance().getIngredient("Barley"));
     }
 
     @Test
@@ -60,7 +60,7 @@ class IngredientGuiTest extends MainViewGuiTest {
 
         WaitForAsyncUtils.waitForFxEvents();
         assertEquals(before, ingredientsTable.getItems().size());
-        assertNull(Model.getInstance().ingredients.get("Rye"));
+        assertNull(Model.getInstance().getIngredient("Rye"));
     }
 
     @Test
@@ -82,7 +82,7 @@ class IngredientGuiTest extends MainViewGuiTest {
 
         WaitForAsyncUtils.waitForFxEvents();
         assertEquals(before, ingredientsTable.getItems().size());
-        assertNull(Model.getInstance().ingredients.get("Rye"));
+        assertNull(Model.getInstance().getIngredient("Rye"));
     }
 
     @Test
@@ -109,7 +109,7 @@ class IngredientGuiTest extends MainViewGuiTest {
         WaitForAsyncUtils.waitForFxEvents();
 
         assertEquals(before - 1, ingredientsTable.getItems().size());
-        assertNull(Model.getInstance().ingredients.get(firstIngredient.ingredient()));
+        assertNull(Model.getInstance().getIngredient(firstIngredient.ingredient()));
     }
 
     @Test
@@ -150,7 +150,7 @@ class IngredientGuiTest extends MainViewGuiTest {
         });
         WaitForAsyncUtils.waitForFxEvents();
 
-        Ingredient updated = Model.getInstance().ingredients.get(ingredientName);
+        Ingredient updated = Model.getInstance().getIngredient(ingredientName);
         assertNotNull(updated);
         assertTrue(Math.abs(updated.pricePerTon() - 987.5) < 0.0001);
     }

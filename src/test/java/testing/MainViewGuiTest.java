@@ -37,7 +37,7 @@ abstract class MainViewGuiTest extends ApplicationTest {
 
     private void resetApplicationUi() {
         try {
-            Model.getInstance().ingredients.clear();
+            Model.getInstance().clearIngredients();
             Model.getInstance().feedMixes.clear();
             Parent root = FXMLLoader.load(getClass().getResource("/feedcosts/MainView.fxml"));
             primaryStage.setScene(new Scene(root, 1100, 800));
