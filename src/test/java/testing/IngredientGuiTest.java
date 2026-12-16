@@ -13,6 +13,7 @@ import org.testfx.util.WaitForAsyncUtils;
 import feedcosts.Ingredient;
 import feedcosts.Model;
 import javafx.event.EventHandler;
+import javafx.scene.control.Button;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -103,31 +104,25 @@ class IngredientGuiTest extends MainViewGuiTest {
         int before = ingredientsTable.getItems().size();
         Ingredient firstIngredient = ingredientsTable.getItems().get(0);
 
-        clickOn(firstIngredient.ingredient());
+        clickOn(firstIngredient.name());
         clickOn("Delete Ingredient");
 
         WaitForAsyncUtils.waitForFxEvents();
 
         assertEquals(before - 1, ingredientsTable.getItems().size());
-        assertNull(Model.getInstance().getIngredient(firstIngredient.ingredient()));
+        assertNull(Model.getInstance().getIngredient(firstIngredient.name()));
     }
 
     @Test
     void deleteIngredientWithoutSelectionShowsWarningAndKeepsData() {
         TableView<Ingredient> ingredientsTable = lookup("#ingredientstable").queryTableView();
+        Button deleteButton = lookup("#btndeleteingredient").queryButton();
         int before = ingredientsTable.getItems().size();
 
         interact(() -> ingredientsTable.getSelectionModel().clearSelection());
         WaitForAsyncUtils.waitForFxEvents();
 
-        clickOn("Delete Ingredient");
-
-        WaitForAsyncUtils.waitForFxEvents();
-        lookup("No ingredient selected").queryLabeled();
-        lookup("Select an ingredient to delete.").queryLabeled();
-        clickOn("OK");
-
-        WaitForAsyncUtils.waitForFxEvents();
+        assertTrue(deleteButton.isDisabled());
         assertEquals(before, ingredientsTable.getItems().size());
     }
 
@@ -136,7 +131,7 @@ class IngredientGuiTest extends MainViewGuiTest {
     void editIngredientPriceUpdatesModel() {
         TableView<Ingredient> ingredientsTable = lookup("#ingredientstable").queryTableView();
         Ingredient firstIngredient = ingredientsTable.getItems().get(0);
-        String ingredientName = firstIngredient.ingredient();
+        String ingredientName = firstIngredient.name();
 
         interact(() -> {
             TableColumn priceColumn = ingredientsTable.getColumns().get(2);

@@ -1,5 +1,5 @@
 package feedcosts;
 
-public record FeedMixComponent(Ingredient ingredient, double lbs) {
+public record FeedMixComponent(String ingredientName, double lbs) {
 
 }

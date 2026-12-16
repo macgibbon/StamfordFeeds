@@ -10,9 +10,12 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
 
 public class MainApp extends Application {
 
@@ -21,8 +24,7 @@ public class MainApp extends Application {
     private DefaultsLoader defaultsLoader;
     private ErrorCatcher errorCatcher;
 
-
-	@Override
+    @Override
 	public void start(Stage primaryStage) throws FileNotFoundException {
 	    SimpleStringProperty version = new SimpleStringProperty("Development IDE");
         File userHome = new File(System.getProperty("user.home"));
@@ -51,7 +53,9 @@ public class MainApp extends Application {
             Scene scene = new Scene(root, width * 0.9, height * 0.9);
             scene.getStylesheets().add(getClass().getResource("/feedcosts/styles.css").toExternalForm());
             primaryStage.setScene(scene);
-      
+            primaryStage.setOnCloseRequest(event -> {
+                handleCloseEvent(event);
+            });
 
 
             primaryStage.show();
@@ -63,12 +67,24 @@ public class MainApp extends Application {
         }
 	}
 
-	   public static void main(String[] args) {
-	        launch(args);
-	    }
+    private void handleCloseEvent(WindowEvent event) {
+        if (Model.getInstance().isDirty.get()) {         
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "Exit without saving?");
+            alert.showAndWait().ifPresent(response -> {
+                if (response != ButtonType.OK) {
+                    // Prevents the window from closing
+                    event.consume(); 
+                }
+            });
+        }
+    }
 
-	    public static void close() {
-	        Platform.runLater(() -> currentStage.close());
-	    }
+    public static void main(String[] args) {
+        launch(args);
+    }
+
+    public static void close() {
+        Platform.runLater(() -> currentStage.close());
+    }
 
 }

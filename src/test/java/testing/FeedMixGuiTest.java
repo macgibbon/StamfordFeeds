@@ -2,6 +2,7 @@ package testing;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
@@ -10,6 +11,7 @@ import org.testfx.util.WaitForAsyncUtils;
 
 import feedcosts.FeedMix;
 import feedcosts.Model;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TreeItem;
@@ -118,25 +120,20 @@ class FeedMixGuiTest extends MainViewGuiTest {
     @Test
     void deleteFeedMixWithoutSelectionShowsWarningAndKeepsData() {
         TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable();
+        Button deleteFeedMixButton = lookup("#btndeletefeedmix").queryButton();
         int before = feedMixTable.getRoot().getChildren().size();
 
         interact(() -> feedMixTable.getSelectionModel().clearSelection());
         WaitForAsyncUtils.waitForFxEvents();
 
-        clickOn("Delete Feed Mix");
-
-        WaitForAsyncUtils.waitForFxEvents();
-        lookup("No feed mix selected").queryLabeled();
-        lookup("Select a feed mix row to delete.").queryLabeled();
-        clickOn("OK");
-
-        WaitForAsyncUtils.waitForFxEvents();
+        assertTrue(deleteFeedMixButton.isDisabled());
         assertEquals(before, feedMixTable.getRoot().getChildren().size());
     }
 
     @Test
     void deleteFeedMixWithIngredientSelectionShowsWarningAndKeepsData() {
         TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable();
+        Button deleteFeedMixButton = lookup("#btndeletefeedmix").queryButton();
         TreeItem<FeedMix> mixNode = feedMixTable.getRoot().getChildren().get(0);
         int before = feedMixTable.getRoot().getChildren().size();
 
@@ -146,14 +143,7 @@ class FeedMixGuiTest extends MainViewGuiTest {
         });
         WaitForAsyncUtils.waitForFxEvents();
 
-        clickOn("Delete Feed Mix");
-
-        WaitForAsyncUtils.waitForFxEvents();
-        lookup("No feed mix selected").queryLabeled();
-        lookup("Select a feed mix row to delete.").queryLabeled();
-        clickOn("OK");
-
-        WaitForAsyncUtils.waitForFxEvents();
+        assertTrue(deleteFeedMixButton.isDisabled());
         assertEquals(before, feedMixTable.getRoot().getChildren().size());
     }
 
@@ -265,7 +255,7 @@ class FeedMixGuiTest extends MainViewGuiTest {
         TreeItem<FeedMix> mixNode = feedMixTable.getRoot().getChildren().get(0);
         interact(() -> {
             feedMixTable.getSelectionModel().select(mixNode);
-            Model.getInstance().clearIngredients();
+            Model.getInstance().ingredientList.clear();
         });
         WaitForAsyncUtils.waitForFxEvents();
 

@@ -17,7 +17,7 @@ public class Alerts {
     public static void showDeleteWarning(String message) {
         Alert alert = new Alert(Alert.AlertType.WARNING);
         alert.setTitle("Delete Ingredient");
-        alert.setHeaderText("No ingredient selected");
+        alert.setHeaderText("Delete Failed!");
         alert.setContentText(message);
         alert.showAndWait();
     }

@@ -14,12 +14,10 @@ import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.function.Function;
 
-import javafx.beans.binding.Binding;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
@@ -60,27 +58,41 @@ public class MainController implements Initializable {
     
     @FXML
     private Button btndeletefeedingredient;
+    
+    @FXML
+    private Button btnaddfeedingredient;
 
+    @FXML
+    private Button btnsave1;
+
+    @FXML
+    private Button btnsave2;
+
+    
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         initializeIngredientsTable();
         initializeFeedMixTreeTable();
         btndeleteingredient.disableProperty().bind(ingredientstable.getSelectionModel().selectedItemProperty().isNull());
         BooleanBinding isMixRowBinding = Bindings.createBooleanBinding(() -> isMixRow(feedmixtable.getSelectionModel().selectedItemProperty().get()), feedmixtable.getSelectionModel().selectedItemProperty());
+        BooleanBinding isIngredientBinding = Bindings.createBooleanBinding(() -> isIngredientRow(feedmixtable.getSelectionModel().selectedItemProperty().get()), feedmixtable.getSelectionModel().selectedItemProperty());
         btndeletefeedmix.disableProperty().bind(isMixRowBinding.not());
-        btndeletefeedingredient.disableProperty().bind(isMixRowBinding);
+        btndeletefeedingredient.disableProperty().bind(isIngredientBinding);
+        btnaddfeedingredient.disableProperty().bind(isMixRowBinding.not());
+        btnsave1.disableProperty().bind(model.isDirty.not());
+        btnsave2.disableProperty().bind(model.isDirty.not());
     }
 
     @SuppressWarnings("unchecked")
     private void initializeIngredientsTable() {
         Model savedModel = Model.loadFromDisk();
-        model.setFeedMixes(savedModel.getFeedMixes());
         model.setIngredients(savedModel.getIngredients());
-  
+        model.setFeedMixes(savedModel.getFeedMixes());
+        model.setDirty(false);
         ingredientstable.setEditable(true);       
         
         TableColumn<Ingredient, Object> ingredientColumn = new TableColumn<>("Ingredient");
-        ingredientColumn.setCellValueFactory(data -> new SimpleObjectProperty<>(data.getValue().ingredient()));
+        ingredientColumn.setCellValueFactory(data -> new SimpleObjectProperty<>(data.getValue().name()));
         ingredientColumn.setPrefWidth(estimatedDoubleHeaderWidth(ingredientColumn.getText()));
         ingredientColumn.setCellFactory((data) -> new IngredientTableCell(data));        
         
@@ -99,9 +111,9 @@ public class MainController implements Initializable {
             int row = event.getTablePosition().getRow();
             Ingredient old = ingredientstable.getItems().get(row);
             double updatedPrice = event.getNewValue();
-            Ingredient updatedIngredient = new Ingredient(old.ingredient(), old.description(), updatedPrice);    
-            model.put(updatedIngredient.ingredient(), updatedIngredient);
-            initializeFeedMixTreeTable();
+            Ingredient updatedIngredient = new Ingredient(old.name(), old.description(), updatedPrice);    
+            model.put(updatedIngredient.name(), updatedIngredient);
+            //initializeFeedMixTreeTable();
         });
         
         ingredientstable.getColumns().clear();        
@@ -205,7 +217,7 @@ public class MainController implements Initializable {
         });
 
         dialog.showAndWait().ifPresent(ingredient -> {
-            model.put(null, ingredient);
+            model.put(ingredient.name(), ingredient);
          
         });
     }
@@ -213,12 +225,13 @@ public class MainController implements Initializable {
     @FXML
     private void onDeleteIngredient() {
         Ingredient selectedIngredient = ingredientstable.getSelectionModel().getSelectedItem();
-        if (selectedIngredient == null) {
-            showDeleteWarning("Select an ingredient to delete.");
+        String selectedName = selectedIngredient.name();
+        if (model.isIngredientUsed(selectedName)) {
+            showDeleteWarning("Cannot delete ingredient '" + selectedName + "' because it is used in feed mixes!");
             return;
-        }
-        model.remove(selectedIngredient.ingredient());
-        initializeFeedMixTreeTable();
+        }        
+        model.removeIngredient(selectedIngredient.name());
+        //initializeFeedMixTreeTable();
     }
 
     @FXML
@@ -254,7 +267,7 @@ public class MainController implements Initializable {
 
         dialog.showAndWait().ifPresent(feedMix -> {
             model.putFeedMix(feedMix);
-            initializeFeedMixTreeTable();
+         //   initializeFeedMixTreeTable();
         });
     }
 
@@ -328,7 +341,7 @@ public class MainController implements Initializable {
 
         dialog.showAndWait().ifPresent(input -> {
             model.addFeedIngredient(selectedFeedMix, input);
-            initializeFeedMixTreeTable();
+          //  initializeFeedMixTreeTable();
         });
     }
 
@@ -339,12 +352,9 @@ public class MainController implements Initializable {
             showDeleteFeedIngredientWarning("Select a feed ingredient row to delete.");
             return;
         }
-
-        TreeItem<FeedMix> parentMixNode = selectedItem.getParent(); 
-        String ingredientName = ingredientShortName(selectedItem);
-        FeedMix parentFeedMix = parentMixNode.getValue();
-        parentFeedMix.getIngredients().remove(ingredientName);
-        initializeFeedMixTreeTable();
+        String ingredientName = ingredientShortName(selectedItem);        
+        model.removeIngredient(ingredientName);
+     //   initializeFeedMixTreeTable();
     }
 
     @FXML
@@ -422,7 +432,7 @@ public class MainController implements Initializable {
 
     private static boolean isMixRow(TreeItem<FeedMix> item) {
         FeedMix value = item == null ? null : item.getValue();
-        return value != null && isTopLevelMixRow(item);
+        return value != null && value instanceof FeedMix;
     }
 
     private static boolean isIngredientRow(TreeItem<FeedMix> item) {
