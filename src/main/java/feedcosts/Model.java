@@ -15,6 +15,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.ObservableList;
 import javafx.scene.control.TreeItem;
@@ -50,13 +51,17 @@ public class Model {
     private TreeMap<String, Ingredient> ingredients = new TreeMap<>();
     public transient ObservableList<Ingredient> ingredientList = javafx.collections.FXCollections.observableArrayList();
     public transient SimpleObjectProperty<TreeItem<MyTreeNode>> root = new SimpleObjectProperty<>();
-
+    public transient SimpleBooleanProperty isDirty = new SimpleBooleanProperty(false);
+    
     private Model() {
         super();
     }
 
     public void addFeedIngredient(FeedMix selectedFeedMix, FeedMixComponent feedMixComponent) {
-        selectedFeedMix.getIngredients().put(feedMixComponent.ingredientName(), feedMixComponent.lbs());
+        selectedFeedMix.getIngredients().put(feedMixComponent.name(), feedMixComponent.lbs());
+        feedMixes.get(selectedFeedMix.getFeedMixName()).getIngredients().put(feedMixComponent.name(), feedMixComponent.lbs());
+        refreshFeedMixes();
+        isDirty.set(true);
     }
 
     public TreeMap<String, FeedMix> getFeedMixes() {
@@ -68,6 +73,8 @@ public class Model {
     }
     public void putFeedMix(FeedMix feedMix) {
         feedMixes.put(feedMix.getFeedMixName(), feedMix);
+        refreshFeedMixes();
+        isDirty.set(true);
     }
 
     public void save() throws IOException {
@@ -79,20 +86,25 @@ public class Model {
         } finally {
             writer.close();
         }
+        isDirty.set(false);
     }
 
     public void setFeedMixes(TreeMap<String, FeedMix> feedMixes) {
         this.feedMixes = feedMixes;
         refreshFeedMixes();
+        isDirty.set(true);;
     }
 
 	private void refreshFeedMixes() {
 		TreeItem<MyTreeNode> newroot = new TreeItem<>(null);
         this.feedMixes.values().forEach(feedMix -> {
             TreeItem<MyTreeNode> mixNode = new TreeItem<>(feedMix);
+            
             newroot.getChildren().add(mixNode);
-            feedMix.ingredients.forEach((ingredientName, amount) -> {
-                FeedMixComponent fcm = new  FeedMixComponent(ingredientName, amount);
+            String feedMixName = feedMix.feedMixName;
+            feedMix.ingredients.forEach((name, amount) -> {
+                String description = getDescription(name);
+                FeedMixComponent fcm = new  FeedMixComponent(feedMixName,name, description, amount);
                 mixNode.getChildren().add(new TreeItem<MyTreeNode>(fcm));
             });            
         });
@@ -103,18 +115,21 @@ public class Model {
         this.ingredients = ingredients;
         this.ingredientList.setAll(ingredients.values());
         refreshFeedMixes();
+        isDirty.set(true);
     }
 
 	public void put(String ingredient, Ingredient updatedIngredient) {
 		this.ingredients.put(ingredient, updatedIngredient);
 		this.ingredientList.setAll(ingredients.values());
 		refreshFeedMixes();
+		 isDirty.set(true);
 	}
 
-	public void remove(String ingredient) {
+	public void removeIngredient(String ingredient) {
 		this.ingredients.remove(ingredient);
 		this.ingredientList.setAll(ingredients.values());
 		refreshFeedMixes();
+		 isDirty.set(true);
 	}
 
 	public Double getPriceTon(String ingredientName) {
@@ -129,6 +144,7 @@ public class Model {
 		ingredients.clear();
 		this.ingredientList.setAll(ingredients.values());
 		refreshFeedMixes();
+		 isDirty.set(true);
 	}
 
 	public Ingredient getIngredient(String string) {
@@ -142,6 +158,26 @@ public class Model {
 	public void removeFeedMix(String feedMixName) {
 		feedMixes.remove(feedMixName);		
 		refreshFeedMixes();
+		 isDirty.set(true);
 	}
+
+    public boolean isIngredientUsed(String selectedName) {
+       boolean firstMatch = feedMixes.values().stream()
+               .flatMap(feedMix -> feedMix.ingredients.keySet().stream())
+               .anyMatch(name -> selectedName.equals(name));     
+        return firstMatch;
+    }
+
+    public void setDirty(boolean b) {
+        isDirty.set(b);       
+    }
+
+    public void updateFeedIngredientAmount(String feedMixName, String ingredientName, double newLbs) {
+        FeedMix feedMix = feedMixes.get(feedMixName);
+        feedMix.getIngredients().put(ingredientName, newLbs);
+        refreshFeedMixes();
+        isDirty.set(true);
+        
+    }
 
 }

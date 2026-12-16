@@ -1,8 +1,6 @@
 package feedcosts;
 
 import static feedcosts.Alerts.showAddFeedIngredientWarning;
-import static feedcosts.Alerts.showDeleteFeedIngredientWarning;
-import static feedcosts.Alerts.showDeleteFeedMixWarning;
 import static feedcosts.Alerts.showDeleteWarning;
 import static feedcosts.Alerts.showFeedIngredientInputError;
 import static feedcosts.Alerts.showFeedMixInputError;
@@ -10,13 +8,13 @@ import static feedcosts.Alerts.showInputError;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
-import java.util.function.Function;
 
-import javafx.beans.binding.Binding;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
+import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
@@ -35,10 +33,12 @@ import javafx.scene.control.TreeTableCell;
 import javafx.scene.control.TreeTableColumn;
 import javafx.scene.control.TreeTableView;
 import javafx.scene.control.cell.TextFieldTableCell;
+import javafx.scene.control.cell.TextFieldTreeTableCell;
 import javafx.scene.layout.GridPane;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.util.StringConverter;
+import javafx.util.converter.DefaultStringConverter;
 
 public class MainController implements Initializable {
     private static final double POUNDS_PER_TON = 2000.0;
@@ -59,25 +59,49 @@ public class MainController implements Initializable {
     
     @FXML
     private Button btndeletefeedingredient;
-
+    
+    @FXML
+    private Button btnsave1;
+    
+    @FXML
+    private Button btnsave2;
+    
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        Model savedModel = Model.loadFromDisk();
+        model.setIngredients(savedModel.getIngredients());
+        model.setFeedMixes(savedModel.getFeedMixes());
+        model.setDirty(false);
+    
         initializeIngredientsTable();
         initializeFeedMixTreeTable();
         btndeleteingredient.disableProperty().bind(ingredientstable.getSelectionModel().selectedItemProperty().isNull());
-  //      BooleanBinding isMixRowBinding = Bindings.createBooleanBinding(() -> isMixRow(feedmixtable.getSelectionModel().selectedItemProperty().get()), feedmixtable.getSelectionModel().selectedItemProperty());
-   //     btndeletefeedmix.disableProperty().bind(isMixRowBinding.not());
-    //    btndeletefeedingredient.disableProperty().bind(isMixRowBinding);
+        BooleanBinding isFeedMixBinding = Bindings.createBooleanBinding(() -> isFeedMixRow(feedmixtable.getSelectionModel().selectedItemProperty().get()), feedmixtable.getSelectionModel().selectedItemProperty());
+        BooleanBinding isFeedMixComponentBinding = Bindings.createBooleanBinding(() -> isFeedMixComponentRow(feedmixtable.getSelectionModel().selectedItemProperty().get()), feedmixtable.getSelectionModel().selectedItemProperty());
+
+        btndeletefeedmix.disableProperty().bind(isFeedMixBinding.not());
+        btndeletefeedingredient.disableProperty().bind(isFeedMixComponentBinding.not());
+        btnsave1.disableProperty().bind(model.isDirty.not());
+        btnsave2.disableProperty().bind(model.isDirty.not());
+    }
+
+    private boolean isFeedMixRow(TreeItem<MyTreeNode> treeItem) {
+        if (treeItem == null || treeItem.getValue() == null) {
+            return false;
+        }
+        return treeItem.getValue() instanceof FeedMix;
+    }
+    
+    private boolean isFeedMixComponentRow(TreeItem<MyTreeNode> treeItem) {
+        if (treeItem == null || treeItem.getValue() == null) {
+            return false;
+        }
+        return treeItem.getValue() instanceof FeedMixComponent;
     }
 
     @SuppressWarnings("unchecked")
     private void initializeIngredientsTable() {
-        Model savedModel = Model.loadFromDisk();
-        model.setFeedMixes(savedModel.getFeedMixes());
-        model.setIngredients(savedModel.getIngredients());
-  
-        ingredientstable.setEditable(true);       
-        
+        ingredientstable.setEditable(true);
         TableColumn<Ingredient, Object> ingredientColumn = new TableColumn<>("Ingredient");
         ingredientColumn.setCellValueFactory(data -> new SimpleObjectProperty<>(data.getValue().name()));
         ingredientColumn.setPrefWidth(estimatedDoubleHeaderWidth(ingredientColumn.getText()));
@@ -91,7 +115,7 @@ public class MainController implements Initializable {
         TableColumn<Ingredient, Double> pricePerTonColumn = new TableColumn<>("Price / Ton");
         pricePerTonColumn.setCellValueFactory(data -> new SimpleObjectProperty<>(data.getValue().pricePerTon()));
         pricePerTonColumn.setPrefWidth(estimatedDoubleHeaderWidth("Price / Ton"));     
-        pricePerTonColumn.setCellFactory(TextFieldTableCell.forTableColumn(stringToPriceConverter()));
+        pricePerTonColumn.setCellFactory(TextFieldTableCell.forTableColumn(stringToAmountConverter()));
         
         pricePerTonColumn.setEditable(true);
         pricePerTonColumn.setOnEditCommit(event -> {
@@ -109,57 +133,120 @@ public class MainController implements Initializable {
         ingredientstable.setItems(model.ingredientList);
     }
     
-    @SuppressWarnings("unchecked")
     private void initializeFeedMixTreeTable() { 
         feedmixtable.getColumns().clear();
-        TreeTableColumn<FeedMix, String> feedMixNameColumn = createTextColumn("Feed Mix", 200, item -> isMixRow(item) ? item.getValue().feedMixName : "");
-        TreeTableColumn<FeedMix, String> shortNameColumn = createTextColumn("Ingredient", 90,  item -> ingredientShortName(item));
-        TreeTableColumn<FeedMix, String> ingredientColumn = createTextColumn("Description", 270, item -> {
-            String ingredientName = ingredientShortName(item);
-            if (ingredientName == null) {
-                return "";
-            }
-            String description = model.getDescription(ingredientName);
-            return description;
-        });
-
-        TreeTableColumn<MyTreeNode, Double> amountColumn = createNumberColumn("Amount (lbs)", 70, 90, 110,  MainController::ingredientAmount, MainController::formatAmount);
-
-        TreeTableColumn<MyTreeNode, Double> ingredientCostColumn = createNumberColumn("Contribution $/ton", 110, 130, 160, item -> {
-                    String ingredientName = ingredientShortName(item);
-                    if (ingredientName == null) {
-                        return null;
-                    }
-                    Double amount = ingredientAmount(item);
-                    Double pricePerTon = model.getPriceTon(ingredientName);
-                    if (pricePerTon == null) {
-                        return null;
-                    }
-                    return (pricePerTon * amount) / POUNDS_PER_TON;
-                }, MainController::formatCurrency);
-
-        TreeTableColumn<FeedMMyTreeNodeix, Double> costColumn = createNumberColumn("Cost", 85, 100, 130, item -> {
-            if (!isMixRow(item)) {
-                return null;
-            }
-            FeedMix mix = item.getValue();
-            return mix.ingredients.entrySet().stream().mapToDouble(entry -> {
-            	String ingredientName = entry.getKey();
-                Double pricePerTon = model.getPriceTon(ingredientName);;
-              
-                if (pricePerTon == null || entry.getValue() == null) {
-                    return 0.0;
+        feedmixtable.setEditable(true);
+        feedmixtable.getSelectionModel().setCellSelectionEnabled(true);
+        TreeTableColumn<MyTreeNode, String> feedMixNameColumn = new TreeTableColumn<>("Feed Mix Name");
+        TreeTableColumn<MyTreeNode, String> costColumn = new TreeTableColumn<>("Feed Mix Cost");
+        TreeTableColumn<MyTreeNode, String> shortNameColumn = new TreeTableColumn<>("Ingredient Name");
+        TreeTableColumn<MyTreeNode, String> ingredientColumn = new TreeTableColumn<>("Ingredient Description");      
+        TreeTableColumn<MyTreeNode, String> ingredientCostColumn = new TreeTableColumn<>("Ingredient Cost");
+        TreeTableColumn<MyTreeNode, String> emptyColumn = new TreeTableColumn<>("");
+        
+        List<TreeTableColumn<MyTreeNode, String>> readonlyColumns = List.of(feedMixNameColumn, costColumn, shortNameColumn, ingredientColumn, ingredientCostColumn, emptyColumn);
+        for (TreeTableColumn<MyTreeNode, String> column : readonlyColumns) {
+            column.setCellValueFactory(data -> {
+                MyTreeNode node = data.getValue().getValue();
+                String header = column.getText();
+                String cellValue = getStringValueForCell(node, header);
+                return new SimpleStringProperty(cellValue);
+            });            
+            column.setCellFactory(col -> new TreeTableCell<>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    setAlignment(Pos.CENTER_LEFT);
+                    setText(empty || item == null ? "" : item);
                 }
-                return (pricePerTon * entry.getValue()) / POUNDS_PER_TON;
-            }).sum();
-        }, MainController::formatCurrency);
-
-        feedmixtable.getColumns().addAll(feedMixNameColumn, costColumn, shortNameColumn, ingredientColumn, amountColumn, ingredientCostColumn, createSpacerColumn());      
+            });
+           
+        }
+        TreeTableColumn<MyTreeNode, String> amountColumn = new TreeTableColumn<>("Ingredient Amount");
+        amountColumn.setEditable(true);
+        amountColumn.setCellFactory(col -> new TextFieldTreeTableCell<>(new DefaultStringConverter()) {
+            @Override
+            public void startEdit() {
+                MyTreeNode node = getTableRow() == null ? null : getTableRow().getItem();
+                if (node instanceof FeedMixComponent) {
+                    super.startEdit();
+                }
+            }
+        });
+        amountColumn.setCellValueFactory(data -> {
+            MyTreeNode node = data.getValue().getValue();
+            double result = switch (node) {
+                case FeedMixComponent feedMixComponent -> {
+                    double amount = feedMixComponent.lbs();
+                    yield amount;
+                }
+                case FeedMix feedMix -> {
+                    double totalAmount = feedMix.getIngredients().values().stream().mapToDouble(Double::doubleValue).sum();
+                    yield totalAmount;
+                }
+            };
+            return new SimpleStringProperty(String.format("%.2f", result));
+        });    
+        
+        amountColumn.setOnEditCommit(event -> {
+            if (event.getRowValue().getValue() instanceof FeedMixComponent component) {
+                try {
+                    double newLbs = Double.parseDouble(event.getNewValue().trim());
+                    String ingredientName = component.name();
+                    String feedMixName = component.feedMixName();
+                    model.updateFeedIngredientAmount(feedMixName, ingredientName, newLbs);
+                } catch (NumberFormatException e) {
+                    feedmixtable.refresh(); // Reverts visual text on invalid number
+                }
+            }
+        });
+        
+        feedmixtable.getColumns().addAll(feedMixNameColumn, costColumn, shortNameColumn, ingredientColumn, amountColumn, ingredientCostColumn, emptyColumn); 
+        
         feedmixtable.rootProperty().bind(model.root);
         feedmixtable.setShowRoot(false);
         feedmixtable.setColumnResizePolicy(TreeTableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
     }
 
+    private String getStringValueForCell(MyTreeNode node, String header) {
+        String  cellValue = switch (node) {
+            case null -> "";
+            case FeedMix feedMix -> switch (header) {
+                case "Feed Mix Name" -> feedMix.feedMixName;
+                case "Feed Mix Cost" -> formatAmount(getTotalCost(feedMix));
+                default -> "";
+            };
+            case FeedMixComponent feedMixComponent -> switch (header) {
+                case "Ingredient Name" -> feedMixComponent.name();
+                case "Ingredient Description" ->  feedMixComponent.description() ;
+                case "Ingredient Amount" -> formatAmount(feedMixComponent.lbs());
+                case "Ingredient Cost" -> {
+                    Ingredient ingredient = model.getIngredient(feedMixComponent.name());
+                    double cost = ingredient != null ? (ingredient.pricePerTon() / POUNDS_PER_TON) * feedMixComponent.lbs() : 0.0;
+                    yield formatAmount(cost);
+                }
+                default -> "";
+            };
+            default -> "Unexpected value: ";
+        };
+        return cellValue;
+    }
+
+
+    private Double getTotalCost(FeedMix feedMix) {
+        double totalCost = feedMix.getIngredients().entrySet().stream()
+            .mapToDouble(entry -> {
+                String ingredientName = entry.getKey();
+                double amount = entry.getValue();
+                Ingredient ingredient = model.getIngredient(ingredientName);
+                if (ingredient != null) {
+                    return (ingredient.pricePerTon() / POUNDS_PER_TON) * amount;
+                }
+                return 0.0;
+            })
+            .sum();
+        return totalCost;
+    }
 
     @FXML
     private void onAddIngredient() {
@@ -216,7 +303,7 @@ public class MainController implements Initializable {
             showDeleteWarning("Select an ingredient to delete.");
             return;
         }
-        model.remove(selectedIngredient.name());
+        model.removeIngredient(selectedIngredient.name());
         initializeFeedMixTreeTable();
     }
 
@@ -259,24 +346,20 @@ public class MainController implements Initializable {
 
     @FXML
     private void onDeleteFeedMix() {
-        TreeItem<FeedMix> selectedItem = feedmixtable.getSelectionModel().getSelectedItem();
-        if (!isTopLevelMixRow(selectedItem)) {
-            showDeleteFeedMixWarning("Select a feed mix row to delete.");
-            return;
-        }
-        FeedMix selectedFeedMix = selectedItem.getValue();
-        if (selectedFeedMix == null) {
-            showDeleteFeedMixWarning("Select a feed mix row to delete.");
-            return;
-        }
-        model.removeFeedMix(selectedFeedMix.feedMixName);
-        initializeFeedMixTreeTable();
+     
     }
 
     @FXML
     private void onAddFeedIngredient() {
-        FeedMix selectedFeedMix = resolveSelectedFeedMix();
-        if (selectedFeedMix == null) {
+        MyTreeNode selectedNode= feedmixtable.getSelectionModel().getSelectedItem() == null ? null : feedmixtable.getSelectionModel().getSelectedItem().getValue();
+        
+
+        if (selectedNode == null) {
+            showAddFeedIngredientWarning("Select a feed mix row first.");
+            return;
+        }
+        
+        if (!(selectedNode instanceof FeedMix)) {
             showAddFeedIngredientWarning("Select a feed mix row first.");
             return;
         }
@@ -284,7 +367,7 @@ public class MainController implements Initializable {
             showAddFeedIngredientWarning("No ingredients available. Add ingredients first.");
             return;
         }
-
+        FeedMix selectedFeedMix = (FeedMix) selectedNode;
         Dialog<FeedMixComponent> dialog = new Dialog<>();
         dialog.setTitle("Add Feed Ingredient");
         dialog.setHeaderText("Add ingredient to " + selectedFeedMix.feedMixName);
@@ -323,7 +406,7 @@ public class MainController implements Initializable {
                     showFeedIngredientInputError("Amount must be greater than zero.");
                     return null;
                 }
-                return new FeedMixComponent(ingredient, amount);
+                return new FeedMixComponent(selectedFeedMix.feedMixName, ingredient.name(), ingredient.description(),  amount);
             } catch (NumberFormatException ex) {
                 showFeedIngredientInputError("Amount must be a valid number.");
                 return null;
@@ -338,7 +421,8 @@ public class MainController implements Initializable {
 
     @FXML
     private void onDeleteFeedIngredient() {
-        TreeItem<FeedMix> selectedItem = feedmixtable.getSelectionModel().getSelectedItem();
+        TreeItem<MyTreeNode> selectedItem = feedmixtable.getSelectionModel().getSelectedItem();
+        /*
         if (!isIngredientRow(selectedItem)) {
             showDeleteFeedIngredientWarning("Select a feed ingredient row to delete.");
             return;
@@ -359,6 +443,7 @@ public class MainController implements Initializable {
         FeedMix parentFeedMix = parentMixNode.getValue();
         parentFeedMix.getIngredients().remove(ingredientName);
         initializeFeedMixTreeTable();
+        */
     }
 
 
@@ -368,19 +453,10 @@ public class MainController implements Initializable {
         model.save();  
     }
  
-    private FeedMix resolveSelectedFeedMix() {
-        TreeItem<FeedMix> selectedItem = feedmixtable.getSelectionModel().getSelectedItem();
-        if (selectedItem == null) {
-            return null;
-        }
-        TreeItem<FeedMix> mixNode = isIngredientRow(selectedItem) ? selectedItem.getParent() : selectedItem;
-        if (!isTopLevelMixRow(mixNode) || mixNode.getValue() == null) {
-            return null;
-        }
-        return mixNode.getValue();
-    }
+    
+ 
 
-    private StringConverter<Double> stringToPriceConverter() {
+    private StringConverter<Double> stringToAmountConverter() {
         return new StringConverter<>() {
             @Override
             public String toString(Double value) {
@@ -394,84 +470,10 @@ public class MainController implements Initializable {
         };
     }
 
-  
-
-
-    private static TreeTableColumn<FeedMix, String> createTextColumn(String title, double prefWidth,
-            Function<TreeItem<FeedMix>, String> resolver) {
-        TreeTableColumn<FeedMix, String> column = new TreeTableColumn<>(title);
-        column.setPrefWidth(prefWidth);
-        column.setCellValueFactory(data -> {
-            String value = resolver.apply(data.getValue());
-            return new SimpleStringProperty(value == null ? "" : value);
-        });
-        return column;
-    }
-
-    private static TreeTableColumn<MyTreeNode, Double> createNumberColumn(String title, double minWidth, double prefWidth,
-            double maxWidth, Function<MyTreeNode, Double> resolver, Function<Double, String> formatter) {
-        TreeTableColumn<MyTreeNode, Double> column = new TreeTableColumn<>(title);
-        column.setMinWidth(minWidth);
-        column.setPrefWidth(prefWidth);
-        column.setMaxWidth(maxWidth);
-        column.setCellValueFactory(data -> new SimpleObjectProperty<>(resolver.apply(data.getValue())));
-        column.setCellFactory(col -> new TreeTableCell<>() {
-            @Override
-            protected void updateItem(Double item, boolean empty) {
-                super.updateItem(item, empty);
-                setAlignment(Pos.CENTER_RIGHT);
-                setText(empty || item == null ? "" : formatter.apply(item));
-            }
-        });
-        return column;
-    }
-
-    private static TreeTableColumn<FeedMix, String> createSpacerColumn() {
-        TreeTableColumn<FeedMix, String> column = new TreeTableColumn<>("");
-        column.setMinWidth(0);
-        column.setPrefWidth(1);
-        column.setMaxWidth(Double.MAX_VALUE);
-        column.setSortable(false);
-        column.setCellValueFactory(data -> new SimpleStringProperty(""));
-        return column;
-    }
-
-    private static boolean isMixRow(TreeItem<FeedMix> item) {
-        FeedMix value = item == null ? null : item.getValue();
-        return value != null && isTopLevelMixRow(item);
-    }
-
-    private static boolean isIngredientRow(TreeItem<FeedMix> item) {
-        FeedMix value = item == null ? null : item.getValue();
-        return value != null && item.isLeaf() && value.ingredients != null && value.ingredients.size() == 1
-                && value.ingredients.containsKey(value.feedMixName);
-    }
-
-    private static boolean isTopLevelMixRow(TreeItem<FeedMix> item) {
-        return item != null && item.getParent() != null && item.getParent().getParent() == null;
-    }
-
-    private static String ingredientShortName(TreeItem<FeedMix> item) {
-        if (!isIngredientRow(item)) {
-            return null;
-        }
-        return item.getValue().ingredients.firstKey();
-    }
-
-    private static Double ingredientAmount(TreeItem<FeedMix> item) {
-        if (!isIngredientRow(item)) {
-            return null;
-        }
-        return item.getValue().ingredients.values().iterator().next();
-    }
-
     private static String formatAmount(Double value) {
         return String.format("%.2f", value);
-    }
+    } 
 
-    private static String formatCurrency(Double value) {
-        return String.format("$%.2f", value);
-    }
 
     private static double estimatedDoubleHeaderWidth(String headerText) {        
         Text textNode = new Text(headerText); 

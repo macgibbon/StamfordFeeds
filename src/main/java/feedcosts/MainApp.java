@@ -1,7 +1,6 @@
 package feedcosts;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.net.URL;
 
 import javafx.application.Application;
@@ -23,7 +22,7 @@ public class MainApp extends Application {
 
 
 	@Override
-	public void start(Stage primaryStage) throws FileNotFoundException {
+	public void start(Stage primaryStage) {
 	    SimpleStringProperty version = new SimpleStringProperty("Development IDE");
         File userHome = new File(System.getProperty("user.home"));
         File appDir = new File(userHome, ".feedcosts");
@@ -51,12 +50,10 @@ public class MainApp extends Application {
             Scene scene = new Scene(root, width * 0.9, height * 0.9);
             scene.getStylesheets().add(getClass().getResource("/feedcosts/styles.css").toExternalForm());
             primaryStage.setScene(scene);
-      
-
-
             primaryStage.show();
         } catch (Throwable t) {
-           ErrorCatcher.printCrashLog(appDir, t);
+            errorCatcher.showErrorDialog(Thread.currentThread(), t);
+            Platform.exit();
         }
         finally {
            errorCatcher.close();

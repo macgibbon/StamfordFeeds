@@ -13,7 +13,7 @@
 
 <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="feedcosts.MainController">
 	<center>
-		<TabPane  prefHeight="200.0" prefWidth="200.0" side="BOTTOM" tabClosingPolicy="UNAVAILABLE" BorderPane.alignment="CENTER">
+		<TabPane fx:id="tabpane" prefHeight="200.0" prefWidth="200.0" side="BOTTOM" tabClosingPolicy="UNAVAILABLE" BorderPane.alignment="CENTER">
 			<tabs>
 
 				<Tab  text="Ingredients">
@@ -27,7 +27,7 @@
                            <children>
 							  <Button mnemonicParsing="false" onAction="#onAddIngredient" text="Add Ingredient" />
 							  <Button fx:id="btndeleteingredient" mnemonicParsing="false" onAction="#onDeleteIngredient" text="Delete Ingredient" />
-							  <Button mnemonicParsing="false" onAction="#onSaveCosts" text="Save" />
+							  <Button fx:id="btnsave1" mnemonicParsing="false" onAction="#onSaveCosts" text="Save" />
                            </children>
                         </HBox>
                      </top>
@@ -46,9 +46,9 @@
                            <children>
 							  <Button mnemonicParsing="false" onAction="#onAddFeedMix" text="Add Feed Mix" />
 							  <Button fx:id="btndeletefeedmix" mnemonicParsing="false" onAction="#onDeleteFeedMix" text="Delete Feed Mix" />
-							  <Button mnemonicParsing="false" onAction="#onAddFeedIngredient" text="Add Feed Ingredient" />
+							  <Button fx:id="btnaddfeedingredient" mnemonicParsing="false" onAction="#onAddFeedIngredient" text="Add Feed Ingredient" />
 							  <Button fx:id="btndeletefeedingredient" mnemonicParsing="false" onAction="#onDeleteFeedIngredient" text="Delete Feed Ingredient" />
-							  <Button mnemonicParsing="false" onAction="#onSaveCosts" text="Save" />
+							  <Button fx:id="btnsave2" mnemonicParsing="false" onAction="#onSaveCosts" text="Save" />
                            </children>
                         </HBox>
                      </top>
