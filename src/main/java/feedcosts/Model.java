@@ -180,4 +180,11 @@ public class Model {
         
     }
 
+    public void removeFeedIngredient(String feedMixName, String ingredientName) {
+        FeedMix feedMix = feedMixes.get(feedMixName);
+        feedMix.getIngredients().remove(ingredientName);
+        refreshFeedMixes();
+        isDirty.set(true);
+    }
+
 }

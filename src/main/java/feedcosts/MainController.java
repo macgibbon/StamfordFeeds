@@ -14,9 +14,9 @@ import java.util.ResourceBundle;
 
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
-import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
@@ -31,6 +31,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeTableCell;
 import javafx.scene.control.TreeTableColumn;
+import javafx.scene.control.TreeTablePosition;
 import javafx.scene.control.TreeTableView;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.control.cell.TextFieldTreeTableCell;
@@ -61,6 +62,9 @@ public class MainController implements Initializable {
     private Button btndeletefeedingredient;
     
     @FXML
+    private Button btnaddfeedingredient;
+    
+    @FXML
     private Button btnsave1;
     
     @FXML
@@ -80,6 +84,7 @@ public class MainController implements Initializable {
         BooleanBinding isFeedMixComponentBinding = Bindings.createBooleanBinding(() -> isFeedMixComponentRow(feedmixtable.getSelectionModel().selectedItemProperty().get()), feedmixtable.getSelectionModel().selectedItemProperty());
 
         btndeletefeedmix.disableProperty().bind(isFeedMixBinding.not());
+        btnaddfeedingredient.disableProperty().bind(isFeedMixBinding.not());
         btndeletefeedingredient.disableProperty().bind(isFeedMixComponentBinding.not());
         btnsave1.disableProperty().bind(model.isDirty.not());
         btnsave2.disableProperty().bind(model.isDirty.not());
@@ -133,6 +138,7 @@ public class MainController implements Initializable {
         ingredientstable.setItems(model.ingredientList);
     }
     
+    @SuppressWarnings("unchecked")
     private void initializeFeedMixTreeTable() { 
         feedmixtable.getColumns().clear();
         feedmixtable.setEditable(true);
@@ -194,7 +200,26 @@ public class MainController implements Initializable {
                     double newLbs = Double.parseDouble(event.getNewValue().trim());
                     String ingredientName = component.name();
                     String feedMixName = component.feedMixName();
-                    model.updateFeedIngredientAmount(feedMixName, ingredientName, newLbs);
+                    
+                    ObservableList<TreeTablePosition<MyTreeNode, ?>> selectedCell = feedmixtable.getSelectionModel().getSelectedCells();         
+                    int selectedRow = selectedCell.get(0).getRow();                    
+                    int selectedColumn = selectedCell.get(0).getColumn();
+                    // this will update the model and rebuild the tree table, which will reset the selection, so we need to reselect the cell after updating
+                    
+                    List<String> expandedFeedMixNames = feedmixtable.getRoot().getChildren().stream()
+                        .filter(treeItem -> treeItem.isExpanded())
+                        .map(treeItem -> treeItem.getValue())
+                        .map(treevalue -> (FeedMix)treevalue)
+                        .map(feedMix -> feedMix.feedMixName)
+                        .toList();
+                    model.updateFeedIngredientAmount(feedMixName, ingredientName, newLbs);           
+                    expandedFeedMixNames.forEach(feedMixNameToExpand -> {
+                        feedmixtable.getRoot().getChildren().stream()
+                            .filter(treeItem -> treeItem.getValue() instanceof FeedMix feedMix && feedMix.feedMixName.equals(feedMixNameToExpand))
+                            .findFirst()
+                            .ifPresent(treeItem -> treeItem.setExpanded(true));
+                    });
+                    feedmixtable.getSelectionModel().select(selectedRow, feedmixtable.getColumns().get(selectedColumn));
                 } catch (NumberFormatException e) {
                     feedmixtable.refresh(); // Reverts visual text on invalid number
                 }
@@ -421,40 +446,16 @@ public class MainController implements Initializable {
 
     @FXML
     private void onDeleteFeedIngredient() {
-        TreeItem<MyTreeNode> selectedItem = feedmixtable.getSelectionModel().getSelectedItem();
-        /*
-        if (!isIngredientRow(selectedItem)) {
-            showDeleteFeedIngredientWarning("Select a feed ingredient row to delete.");
-            return;
-        }
-
-        TreeItem<FeedMix> parentMixNode = selectedItem.getParent();
-        if (!isTopLevelMixRow(parentMixNode) || parentMixNode.getValue() == null) {
-            showDeleteFeedIngredientWarning("Could not resolve parent feed mix.");
-            return;
-        }
-
-        String ingredientName = ingredientShortName(selectedItem);
-        if (ingredientName == null) {
-            showDeleteFeedIngredientWarning("Could not resolve selected ingredient.");
-            return;
-        }
-
-        FeedMix parentFeedMix = parentMixNode.getValue();
-        parentFeedMix.getIngredients().remove(ingredientName);
-        initializeFeedMixTreeTable();
-        */
+        FeedMixComponent selectedFeedMixComponent = (FeedMixComponent) feedmixtable.getSelectionModel().getSelectedItem().getValue();
+        String feedMixName = selectedFeedMixComponent.feedMixName();
+        String ingredientName = selectedFeedMixComponent.name();
+        model.removeFeedIngredient(feedMixName, ingredientName);
     }
-
-
 
     @FXML
     private void onSaveCosts() throws IOException {
         model.save();  
     }
- 
-    
- 
 
     private StringConverter<Double> stringToAmountConverter() {
         return new StringConverter<>() {
