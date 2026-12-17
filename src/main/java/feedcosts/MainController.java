@@ -128,7 +128,7 @@ public class MainController implements Initializable {
             Ingredient old = ingredientstable.getItems().get(row);
             double updatedPrice = event.getNewValue();
             Ingredient updatedIngredient = new Ingredient(old.name(), old.description(), updatedPrice);    
-            model.put(updatedIngredient.name(), updatedIngredient);
+            model.putIngredient(updatedIngredient.name(), updatedIngredient);
             initializeFeedMixTreeTable();
         });
         
@@ -316,7 +316,7 @@ public class MainController implements Initializable {
         });
 
         dialog.showAndWait().ifPresent(ingredient -> {
-            model.put(null, ingredient);
+            model.putIngredient(ingredient.name(), ingredient);
          
         });
     }

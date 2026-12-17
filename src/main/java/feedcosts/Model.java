@@ -118,11 +118,11 @@ public class Model {
         isDirty.set(true);
     }
 
-	public void put(String ingredient, Ingredient updatedIngredient) {
+	public void putIngredient(String ingredient, Ingredient updatedIngredient) {
 		this.ingredients.put(ingredient, updatedIngredient);
 		this.ingredientList.setAll(ingredients.values());
 		refreshFeedMixes();
-		 isDirty.set(true);
+		isDirty.set(true);
 	}
 
 	public void removeIngredient(String ingredient) {

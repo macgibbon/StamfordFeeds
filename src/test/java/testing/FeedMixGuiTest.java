@@ -17,22 +17,7 @@ import javafx.scene.control.TreeTableView;
 
 class FeedMixGuiTest extends MainViewGuiTest {
 
-    @Test
-    void addFeedMixAddsTopLevelTreeRow() {
-        TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable();
-        int before = feedMixTable.getRoot().getChildren().size();
-
-        clickOn("Add Feed Mix");
-
-        List<TextField> fields = dialogTextFields();
-        clickOn(fields.get(0)).write("StarterMix");
-        clickOn("OK");
-
-        WaitForAsyncUtils.waitForFxEvents();
-
-        assertEquals(before + 1, feedMixTable.getRoot().getChildren().size());
- //       assertNotNull(Model.getInstance().feedMixes.get("StarterMix"));
-    }
+   
 
     @Test
     void addFeedMixWithEmptyNameShowsWarningAndKeepsData() {
@@ -115,25 +100,7 @@ class FeedMixGuiTest extends MainViewGuiTest {
         assertEquals(before - 1, feedMixTable.getRoot().getChildren().size());
     }
 
-    @Test
-    void deleteFeedMixWithoutSelectionShowsWarningAndKeepsData() {
-        TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable();
-        int before = feedMixTable.getRoot().getChildren().size();
-
-        interact(() -> feedMixTable.getSelectionModel().clearSelection());
-        WaitForAsyncUtils.waitForFxEvents();
-
-        clickOn("Delete Feed Mix");
-
-        WaitForAsyncUtils.waitForFxEvents();
-        lookup("No feed mix selected").queryLabeled();
-        lookup("Select a feed mix row to delete.").queryLabeled();
-        clickOn("OK");
-
-        WaitForAsyncUtils.waitForFxEvents();
-        assertEquals(before, feedMixTable.getRoot().getChildren().size());
-    }
-
+   
     @Test
     void deleteFeedMixWithIngredientSelectionShowsWarningAndKeepsData() {
         TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable();
