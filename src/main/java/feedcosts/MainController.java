@@ -91,14 +91,14 @@ public class MainController implements Initializable {
     }
 
     private boolean isFeedMixRow(TreeItem<MyTreeNode> treeItem) {
-        if (treeItem == null || treeItem.getValue() == null) {
+        if (treeItem == null ) {
             return false;
         }
         return treeItem.getValue() instanceof FeedMix;
     }
     
     private boolean isFeedMixComponentRow(TreeItem<MyTreeNode> treeItem) {
-        if (treeItem == null || treeItem.getValue() == null) {
+        if (treeItem == null ) {
             return false;
         }
         return treeItem.getValue() instanceof FeedMixComponent;
@@ -173,7 +173,7 @@ public class MainController implements Initializable {
         amountColumn.setCellFactory(col -> new TextFieldTreeTableCell<>(new DefaultStringConverter()) {
             @Override
             public void startEdit() {
-                MyTreeNode node = getTableRow() == null ? null : getTableRow().getItem();
+                MyTreeNode node = getTableRow().getItem();
                 if (node instanceof FeedMixComponent) {
                     super.startEdit();
                 }
@@ -247,7 +247,7 @@ public class MainController implements Initializable {
                 case "Ingredient Amount" -> formatAmount(feedMixComponent.lbs());
                 case "Ingredient Cost" -> {
                     Ingredient ingredient = model.getIngredient(feedMixComponent.name());
-                    double cost = ingredient != null ? (ingredient.pricePerTon() / POUNDS_PER_TON) * feedMixComponent.lbs() : 0.0;
+                    double cost = (ingredient.pricePerTon() / POUNDS_PER_TON) * feedMixComponent.lbs();
                     yield formatAmount(cost);
                 }
                 default -> "";
@@ -264,10 +264,7 @@ public class MainController implements Initializable {
                 String ingredientName = entry.getKey();
                 double amount = entry.getValue();
                 Ingredient ingredient = model.getIngredient(ingredientName);
-                if (ingredient != null) {
-                    return (ingredient.pricePerTon() / POUNDS_PER_TON) * amount;
-                }
-                return 0.0;
+                return (ingredient.pricePerTon() / POUNDS_PER_TON) * amount;
             })
             .sum();
         return totalCost;
@@ -299,10 +296,10 @@ public class MainController implements Initializable {
             if (buttonType != ButtonType.OK) {
                 return null;
             }
-            String ingredientName = ingredientField.getText() == null ? "" : ingredientField.getText().trim();
-            String description = descriptionField.getText() == null ? "" : descriptionField.getText().trim();
-            String priceText = pricePerTonField.getText() == null ? "" : pricePerTonField.getText().trim();
-            if (ingredientName.isEmpty() || description.isEmpty() || priceText.isEmpty()) {
+            String ingredientName =  ingredientField.getText().trim();
+            String description = descriptionField.getText().trim();
+            String priceText =  pricePerTonField.getText().trim();
+            if (ingredientName.isEmpty() | description.isEmpty() | priceText.isEmpty()) {
                 showInputError("All fields are required.");
                 return null;
             }

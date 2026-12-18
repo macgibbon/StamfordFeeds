@@ -11,6 +11,9 @@
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<maven.compiler.release>24</maven.compiler.release>
 		<javafx.version>24</javafx.version>
+		
+		<javafx.maven.plugin.version>0.0.8</javafx.maven.plugin.version>
+		
 		<gson.version>2.15.0</gson.version>
 		<junit.jupiter.version>5.10.2</junit.jupiter.version>
 		<testfx.version>4.0.18</testfx.version>
@@ -74,25 +77,62 @@
 				</configuration>
 			</plugin>
 			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-toolchains-plugin</artifactId>
-				<version>3.2.0</version>
-				<executions>
-					<execution>
-						<goals>
-							<goal>toolchain</goal>
-						</goals>
-					</execution>
-				</executions>
+				<groupId>org.openjfx</groupId>
+				<artifactId>javafx-maven-plugin</artifactId>
+				<version>${javafx.maven.plugin.version}</version>
 				<configuration>
-					<toolchains>
-						<jdk>
-							<version>[25,)</version>
-							<vendor>zulu</vendor>
-						</jdk>
-					</toolchains>
+					<mainClass>${main.class}</mainClass>
 				</configuration>
 			</plugin>
+
+			<plugin>
+				<artifactId>maven-resources-plugin</artifactId>
+				<version>3.3.1</version>
+				<executions>
+					<execution>
+						<id>copy-resources</id>
+						<!-- here the phase you need -->
+						<phase>compile</phase>
+						<goals>
+							<goal>copy-resources</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>target/gluonfx/x86_64-windows</outputDirectory>
+							<resources>
+								<resource>
+									<directory>${basedir}</directory>
+									<filtering>true</filtering>
+									<includes>
+										<include>*.csv</include>
+										<include>header.txt</include>
+									</includes>
+								</resource>
+							</resources>
+						</configuration>
+					</execution>
+					<execution>
+						<id>copy-resources1</id>
+						<!-- here the phase you need -->
+						<phase>compile</phase>
+						<goals>
+							<goal>copy-resources</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>target/defaults</outputDirectory>
+							<resources>
+								<resource>
+									<directory>${basedir}</directory>
+									<filtering>true</filtering>
+									<includes>
+										<include>default*.csv</include>
+									</includes>
+								</resource>
+							</resources>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
@@ -100,19 +140,48 @@
 				<configuration>
 					<forkCount>1</forkCount>
 					<reuseForks>false</reuseForks>
-					<argLine>--enable-native-access=javafx.graphics
+					<argLine>@{argLine}
+					--enable-native-access=javafx.graphics
 					--add-opens javafx.graphics/com.sun.javafx.application=ALL-UNNAMED 
 					--add-opens javafx.graphics/com.sun.glass.ui=ALL-UNNAMED 
 					--add-opens javafx.controls/com.sun.javafx.scene.control=ALL-UNNAMED</argLine>
-					<systemPropertyVariables>
-						<testfx.robot>awt</testfx.robot>
-						<java.awt.headless>false</java.awt.headless>
-					</systemPropertyVariables>
 					<includes>
-						<include>*Test*.java</include>
+						<include>**/*Test.java</include>
 					</includes>
 				</configuration>
 			</plugin>
+			
+					<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>0.8.16</version>
+				<executions>
+					<execution>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<!-- attached to Maven test phase -->
+					<execution>
+						<id>report</id>
+						<phase>test</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<version>3.4.1</version>
+				<configuration>
+					<outputDirectory>target/jars</outputDirectory>
+					<excludes>**/maven/*</excludes>
+					<excludes>**/native-image/*</excludes>
+				</configuration>
+			</plugin>
+
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-shade-plugin</artifactId>
@@ -124,6 +193,17 @@
 							<goal>shade</goal>
 						</goals>
 						<configuration>
+							<artifactSet>
+								<excludes>
+									<exclude>org.junit.jupiter:*</exclude>
+									<exclude>org.apiguardian:*</exclude>
+									<exclude>org.opentest4j:*</exclude>
+									<exclude>org.junit.platform:*</exclude>
+									<exclude>org.panteleyev:*</exclude>
+									<exclude>org.apache.maven.shared:*</exclude>
+									<exclude>org.opentest4j:*</exclude>
+								</excludes>
+							</artifactSet>
 							<shadedArtifactAttached>false</shadedArtifactAttached>
 							<outputFile>target\shade\${project.artifactId}.jar</outputFile>
 							<transformers>
@@ -151,6 +231,7 @@
 					<mainClass>${main.class}</mainClass>
 					<mainJar>${project.artifactId}.jar</mainJar>
 					<destination>target/dist</destination>
+					<appContentPaths>defaults</appContentPaths>
 					<javaOptions>
 						<option>-Dfile.encoding=UTF-8</option>
 					</javaOptions>
@@ -164,11 +245,26 @@
 					<execution>
 						<id>win</id>
 						<configuration>
-							<type>MSI</type>
+							<icon>icons/icon.ico</icon>
+							<winMenu>true</winMenu>		
+							<type>MSI</type>		
+													
 						</configuration>
 					</execution>
 				</executions>
 			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<profile>
+			<id>desktop</id>
+			<activation>
+				<activeByDefault>true</activeByDefault>
+			</activation>
+			<properties>
+				<gluonfx.target>host</gluonfx.target>
+			</properties>
+		</profile>
+	</profiles>
 </project>
