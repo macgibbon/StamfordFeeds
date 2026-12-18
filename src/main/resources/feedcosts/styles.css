@@ -10,11 +10,11 @@
 }
 
 #solutiontable .table-cell.readonly:even {
-	-fx-background-color: E4EB8D ;
+	-fx-background-color: #E4EB8D ;
 }
 
 #solutiontable .table-cell.readonly:odd {
-	-fx-background-color: F7FCB2 ;
+	-fx-background-color: #F7FCB2 ;
 }
 
 #solutiontable .table-cell.readonly:selected {

@@ -4,6 +4,7 @@ package testing;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.testfx.util.WaitForAsyncUtils.asyncFx;
 import static org.testfx.util.WaitForAsyncUtils.waitFor;
 import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
@@ -23,11 +24,15 @@ import feedcosts.FeedMix;
 import feedcosts.Ingredient;
 import feedcosts.MainApp;
 import feedcosts.Model;
+import javafx.event.EventHandler;
 import javafx.scene.control.TabPane;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TablePosition;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeTableView;
+import javafx.scene.control.TableColumn.CellEditEvent;
 import javafx.stage.Stage;
 
 @ExtendWith(ApplicationExtension.class)
@@ -85,7 +90,32 @@ public class GuiTest extends MainApp {
         assertEquals(before, ingredientsTable.getItems().size());
     }
     
- 
+    @SuppressWarnings({ "rawtypes", "unchecked" })
+    @Test
+    void editIngredientPriceUpdatesModel(FxRobot robot) {
+        TableView<Ingredient> ingredientsTable = robot.lookup("#ingredientstable").queryTableView();
+        Ingredient firstIngredient = ingredientsTable.getItems().get(0);
+        String ingredientName = firstIngredient.name();
+        
+        waitFor(asyncFx(() -> {
+            TableColumn priceColumn = ingredientsTable.getColumns().get(2);
+            EventHandler<CellEditEvent<Ingredient, Double>> commitHandler = priceColumn.getOnEditCommit();
+            CellEditEvent<Ingredient, Double> event = new CellEditEvent<>(
+                    ingredientsTable,
+                    new TablePosition<>(ingredientsTable, 0, priceColumn),
+                    TableColumn.editCommitEvent(),
+                    987.5);
+            commitHandler.handle(event);
+        }));
+        waitForFxEvents();
+        WaitForAsyncUtils.waitForFxEvents();
+
+        WaitForAsyncUtils.waitForFxEvents();
+
+        Ingredient updated = Model.getInstance().getIngredient(ingredientName);
+        assertNotNull(updated);
+        assertTrue(Math.abs(updated.pricePerTon() - 987.5) < 0.0001);
+    }
   
     
     @Test
@@ -116,7 +146,9 @@ public class GuiTest extends MainApp {
         waitForFxEvents();
         WaitForAsyncUtils.waitForFxEvents();
 
-        robot.clickOn("Delete Feed Ingredient");
+        robot.clickOn("StarterMix");
+
+        robot.clickOn("Delete Feed Mix");
 
         WaitForAsyncUtils.waitForFxEvents();
 

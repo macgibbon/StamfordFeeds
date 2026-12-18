@@ -126,7 +126,7 @@ public class MainController implements Initializable {
         pricePerTonColumn.setOnEditCommit(event -> {
             int row = event.getTablePosition().getRow();
             Ingredient old = ingredientstable.getItems().get(row);
-            double updatedPrice = event.getNewValue();
+            double updatedPrice = event.getNewValue().doubleValue();
             Ingredient updatedIngredient = new Ingredient(old.name(), old.description(), updatedPrice);    
             model.putIngredient(updatedIngredient.name(), updatedIngredient);
             initializeFeedMixTreeTable();
