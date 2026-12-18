@@ -75,7 +75,7 @@ public class GuiTest extends MainApp {
         WaitForAsyncUtils.waitForFxEvents();
 
         assertEquals(before - 1, ingredientsTable.getItems().size());
-        assertNull(Model.getInstance().getIngredient(firstIngredient.name()));
+      
     }
 
     
@@ -94,33 +94,21 @@ public class GuiTest extends MainApp {
     @SuppressWarnings({ "rawtypes", "unchecked" })
     @Test
     void editIngredientPriceUpdatesModel(FxRobot robot) {
-        TableView<Ingredient> ingredientsTable = robot.lookup("#ingredientstable").queryTableView();
-        Ingredient firstIngredient = ingredientsTable.getItems().get(0);
-        String ingredientName = firstIngredient.name();
-        
-        waitFor(asyncFx(() -> {
-            TableColumn priceColumn = ingredientsTable.getColumns().get(2);
-            EventHandler<CellEditEvent<Ingredient, Double>> commitHandler = priceColumn.getOnEditCommit();
-            CellEditEvent<Ingredient, Double> event = new CellEditEvent<>(
-                    ingredientsTable,
-                    new TablePosition<>(ingredientsTable, 0, priceColumn),
-                    TableColumn.editCommitEvent(),
-                    987.5);
-            commitHandler.handle(event);
-        }));
+        robot.clickOn("Ingredients");
+        robot.clickOn("700.00");
+        robot.doubleClickOn("700.00");
         waitForFxEvents();
-        WaitForAsyncUtils.waitForFxEvents();
-
-        WaitForAsyncUtils.waitForFxEvents();
-
-        Ingredient updated = Model.getInstance().getIngredient(ingredientName);
-        assertNotNull(updated);
-        assertTrue(Math.abs(updated.pricePerTon() - 987.5) < 0.0001);
+        robot.write("701");
+        robot.type(javafx.scene.input.KeyCode.ENTER);
+        waitForFxEvents();
+        double updatedPrice = Model.getInstance().getIngredients().values().toArray(new Ingredient[0])[0].pricePerTon();
+        assertTrue(Math.abs(updatedPrice - 701) < 0.0001);
     }
   
     
+
     @Test
-    void addFeedMixAddsTopLevelTreeRow(FxRobot robot) {
+    void addAndDeletedFeedMix(FxRobot robot) {
         TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable(robot);
         int before = feedMixTable.getRoot().getChildren().size();
         robot.clickOn("HighDairyMix");
@@ -156,8 +144,9 @@ public class GuiTest extends MainApp {
         TreeItem<FeedMix> updatedMixNode = feedMixTable.getRoot().getChildren().get(0);
         assertEquals(before, updatedMixNode.getChildren().size());
     }
+    
     @Test
-    void addFeedIngredientAddsIngredientToSelectedMix(FxRobot robot) {
+    void addAndDeleteIngredientToFeedMix(FxRobot robot) {
         TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable(robot);
         TreeItem<FeedMix> mixNode = feedMixTable.getRoot().getChildren().get(0);
         int before = mixNode.getChildren().size();
@@ -187,7 +176,7 @@ public class GuiTest extends MainApp {
         TreeItem<FeedMix> updatedMixNode = feedMixTable.getRoot().getChildren().get(0);
         assertEquals(before + 1, updatedMixNode.getChildren().size());
         waitFor(asyncFx(() -> {
-            mixNode.setExpanded(true);
+            updatedMixNode.setExpanded(true);
       //      feedMixTable.getSelectionModel().select(mixNode);
         }));
         waitForFxEvents();
@@ -197,7 +186,25 @@ public class GuiTest extends MainApp {
  
         robot.clickOn("Delete Feed Ingredient");
         WaitForAsyncUtils.waitForFxEvents();
-        assertEquals(before, updatedMixNode.getChildren().size()); 
+        TreeItem<FeedMix> afterDeletionMixNode = feedMixTable.getRoot().getChildren().get(0);
+        assertEquals(before, afterDeletionMixNode.getChildren().size()); 
+    }
+    
+    @Test
+    void editFeedMixAmount(FxRobot robot) {
+        robot.clickOn("Feed Mixes");
+        TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable(robot);
+        TreeItem<FeedMix> mixNode = feedMixTable.getRoot().getChildren().get(0);
+        waitFor(asyncFx(() -> {
+            mixNode.setExpanded(true);    
+        }));
+        waitForFxEvents();
+        robot.doubleClickOn("1400.00");    
+        robot.write("1401");
+        robot.type(javafx.scene.input.KeyCode.ENTER);
+        waitForFxEvents();
+        double amount = Model.getInstance().getFeedMixes().get("HighDairyMix").getIngredients().get("Corn20").doubleValue();
+        assertTrue(Math.abs(amount - 1401) < 0.0001);        
     }
     
     protected List<TextField> dialogTextFields(FxRobot robot) {

@@ -35,7 +35,7 @@
 					</content>
 				</Tab>
 				
-					<Tab text="Feed Mix">
+					<Tab text="Feed Mixes">
 					<content>
 						<BorderPane prefHeight="200.0" prefWidth="200.0">
 							<center>

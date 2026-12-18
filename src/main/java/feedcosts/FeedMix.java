@@ -19,4 +19,8 @@ public final class FeedMix implements MyTreeNode{
 		this.feedMixName = feedMixName;
 		this.ingredients = new TreeMap<String, Double>(ingredients);
 	}
+
+    public FeedMix() {
+        super();
+    }
 }
