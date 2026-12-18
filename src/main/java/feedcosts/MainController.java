@@ -371,7 +371,9 @@ public class MainController implements Initializable {
 
     @FXML
     private void onDeleteFeedMix() {
-     
+      MyTreeNode selectedNode= feedmixtable.getSelectionModel().getSelectedItem() == null ? null : feedmixtable.getSelectionModel().getSelectedItem().getValue();
+      FeedMix selectedFeedMix = (FeedMix) selectedNode;
+      model.removeFeedMix(selectedFeedMix.feedMixName);     
     }
 
     @FXML
@@ -379,19 +381,6 @@ public class MainController implements Initializable {
         MyTreeNode selectedNode= feedmixtable.getSelectionModel().getSelectedItem() == null ? null : feedmixtable.getSelectionModel().getSelectedItem().getValue();
         
 
-        if (selectedNode == null) {
-            showAddFeedIngredientWarning("Select a feed mix row first.");
-            return;
-        }
-        
-        if (!(selectedNode instanceof FeedMix)) {
-            showAddFeedIngredientWarning("Select a feed mix row first.");
-            return;
-        }
-        if (model.ingredientList.isEmpty()) {
-            showAddFeedIngredientWarning("No ingredients available. Add ingredients first.");
-            return;
-        }
         FeedMix selectedFeedMix = (FeedMix) selectedNode;
         Dialog<FeedMixComponent> dialog = new Dialog<>();
         dialog.setTitle("Add Feed Ingredient");

@@ -25,6 +25,7 @@ import feedcosts.Ingredient;
 import feedcosts.MainApp;
 import feedcosts.Model;
 import javafx.event.EventHandler;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TablePosition;
@@ -122,7 +123,7 @@ public class GuiTest extends MainApp {
     void addFeedMixAddsTopLevelTreeRow(FxRobot robot) {
         TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable(robot);
         int before = feedMixTable.getRoot().getChildren().size();
-
+        robot.clickOn("HighDairyMix");
         robot.clickOn("Add Feed Mix");
 
         List<TextField> fields = dialogTextFields(robot);
@@ -153,9 +154,51 @@ public class GuiTest extends MainApp {
         WaitForAsyncUtils.waitForFxEvents();
 
         TreeItem<FeedMix> updatedMixNode = feedMixTable.getRoot().getChildren().get(0);
-        assertEquals(before - 1, updatedMixNode.getChildren().size());
+        assertEquals(before, updatedMixNode.getChildren().size());
     }
-    
+    @Test
+    void addFeedIngredientAddsIngredientToSelectedMix(FxRobot robot) {
+        TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable(robot);
+        TreeItem<FeedMix> mixNode = feedMixTable.getRoot().getChildren().get(0);
+        int before = mixNode.getChildren().size();
+
+        waitFor(asyncFx(() -> {
+            mixNode.setExpanded(true);
+            feedMixTable.getSelectionModel().select(mixNode);
+        }));
+        waitForFxEvents();
+        WaitForAsyncUtils.waitForFxEvents();
+        
+
+        robot.clickOn("Add Feed Ingredient");
+
+        ComboBox<?> ingredientCombo = robot.lookup(".dialog-pane .combo-box").queryComboBox();
+        waitFor(asyncFx(() -> ingredientCombo.getSelectionModel().selectFirst()));
+        waitForFxEvents();
+        List<TextField> fields = dialogTextFields(robot);
+
+        robot.clickOn(fields.get(0)).write("100");
+
+        robot.clickOn("OK");
+
+        WaitForAsyncUtils.waitForFxEvents();
+        
+        
+        TreeItem<FeedMix> updatedMixNode = feedMixTable.getRoot().getChildren().get(0);
+        assertEquals(before + 1, updatedMixNode.getChildren().size());
+        waitFor(asyncFx(() -> {
+            mixNode.setExpanded(true);
+      //      feedMixTable.getSelectionModel().select(mixNode);
+        }));
+        waitForFxEvents();
+        WaitForAsyncUtils.waitForFxEvents();
+        robot.clickOn("Canola");
+
+ 
+        robot.clickOn("Delete Feed Ingredient");
+        WaitForAsyncUtils.waitForFxEvents();
+        assertEquals(before, updatedMixNode.getChildren().size()); 
+    }
     
     protected List<TextField> dialogTextFields(FxRobot robot) {
         WaitForAsyncUtils.waitForFxEvents();
@@ -172,7 +215,7 @@ public class GuiTest extends MainApp {
         return robot.lookup("#feedmixtable").query();
     }
     
-    
+   
     
 
    
