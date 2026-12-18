@@ -9,6 +9,13 @@
         "SOY48": 300.0
       }
     },
+    "HorseMix": {
+      "feedMixName": "HorseMix",
+      "ingredients": {
+        "Canola": 200.0,
+        "Oats": 1800.0
+      }
+    },
     "MidDairyMix": {
       "feedMixName": "MidDairyMix",
       "ingredients": {
@@ -28,29 +35,34 @@
   },
   "ingredients": {
     "Canola": {
-      "ingredient": "Canola",
+	  "name": "Canola",
       "description": "Canola Meal (48%)",
       "pricePerTon": 700.0
     },
     "Corn20": {
-      "ingredient": "Corn20",
+	  "name": "Corn20",
       "description": "Corn Meal (20%)",
       "pricePerTon": 300.0
     },
     "CornP60": {
-      "ingredient": "CornP60",
+	  "name": "CornP60",
       "description": "Corn Protein Meal (60%)",
       "pricePerTon": 500.0
     },
     "Oats": {
-      "ingredient": "Oats",
+	  "name": "Oats",
       "description": "Rolled Oats",
       "pricePerTon": 600.0
     },
     "SOY48": {
-      "ingredient": "SOY48",
+	  "name": "SOY48",
       "description": "Soybean Meal (48%)",
       "pricePerTon": 400.0
+    },
+    "Wheat": {
+	  "name": "Wheat",
+      "description": "Wheat mids",
+      "pricePerTon": 900.0
     }
   }
 }
