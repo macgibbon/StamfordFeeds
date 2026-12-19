@@ -2,6 +2,8 @@ package feedcosts;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
@@ -75,6 +77,49 @@ class ModelCoverageTest {
         model.removeFeedIngredient("Grower", "Barley");
 
         assertFalse(model.getFeedMixes().get("Grower").getIngredients().containsKey("Barley"));
+        assertTrue(model.isDirty.get());
+    }
+
+    @Test
+    void clearIngredientsEmptiesIngredientStateAndMarksDirty() {
+        model.putIngredient("Corn20", new Ingredient("Corn20", "Corn", 250.0));
+        model.putIngredient("Canola", new Ingredient("Canola", "Canola Meal", 300.0));
+        model.setDirty(false);
+
+        model.clearIngredients();
+
+        assertTrue(model.getIngredients().isEmpty());
+        assertTrue(model.ingredientList.isEmpty());
+        assertTrue(model.isDirty.get());
+    }
+
+    @Test
+    void ingredientAccessorsAndMutatorsReturnExpectedValues() {
+        Ingredient corn = new Ingredient("Corn20", "Ground Corn", 275.0);
+
+        model.putIngredient(corn.name(), corn);
+
+        assertNotNull(model.getIngredient("Corn20"));
+        assertEquals(275.0, model.getPriceTon("Corn20"));
+        assertEquals("Ground Corn", model.getDescription("Corn20"));
+
+        model.removeIngredient("Corn20");
+        assertNull(model.getIngredient("Corn20"));
+    }
+
+    @Test
+    void addFeedIngredientUpdatesFeedMixAndMarksDirty() {
+        Ingredient barley = new Ingredient("Barley", "Barley Meal", 220.0);
+        model.putIngredient(barley.name(), barley);
+
+        FeedMix mix = new FeedMix("Starter", new TreeMap<>());
+        model.putFeedMix(mix);
+        model.setDirty(false);
+
+        FeedMixComponent component = new FeedMixComponent("Starter", "Barley", "Barley Meal", 123.0);
+        model.addFeedIngredient(mix, component);
+
+        assertEquals(123.0, model.getFeedMixes().get("Starter").getIngredients().get("Barley"));
         assertTrue(model.isDirty.get());
     }
 }

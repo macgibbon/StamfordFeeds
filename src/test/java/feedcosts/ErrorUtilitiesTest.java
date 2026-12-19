@@ -2,6 +2,7 @@ package feedcosts;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 import java.io.File;
 import java.lang.reflect.Field;
@@ -28,6 +29,15 @@ class ErrorUtilitiesTest {
     }
 
     @Test
+    void getCauseReturnsSameThrowableWhenNoCauseExists() {
+        Throwable single = new IllegalArgumentException("single");
+
+        Throwable result = ErrorDisplay.getCause(single);
+
+        assertEquals(single, result);
+    }
+
+    @Test
     void printCrashLogWritesStartupCrashLog() throws Exception {
         setAppDir(tempDir.toFile());
         Throwable crash = new IllegalStateException("boom");
@@ -39,6 +49,15 @@ class ErrorUtilitiesTest {
         String contents = Files.readString(logPath);
         assertTrue(contents.contains("IllegalStateException"));
         assertTrue(contents.contains("boom"));
+    }
+
+    @Test
+    void printCrashLogFallsBackToConsoleWhenPathIsNotWritable() throws Exception {
+        Path notDirectory = tempDir.resolve("not-a-directory.txt");
+        Files.writeString(notDirectory, "sentinel");
+        setAppDir(notDirectory.getParent().toFile());
+
+        assertDoesNotThrow(() -> ErrorCatcher.printCrashLog(new IllegalStateException("boom")));
     }
 
     private static void setAppDir(File appDir) throws Exception {
