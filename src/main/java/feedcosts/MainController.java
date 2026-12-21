@@ -37,7 +37,9 @@ import javafx.scene.control.TreeTablePosition;
 import javafx.scene.control.TreeTableView;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.control.cell.TextFieldTreeTableCell;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Priority;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.util.StringConverter;
@@ -286,6 +288,14 @@ public class MainController implements Initializable {
         grid.add(descriptionField, 1, 1);
         grid.add(new Label("Price / Ton"), 0, 2);
         grid.add(pricePerTonField, 1, 2);
+        grid.getColumnConstraints().addAll(new ColumnConstraints(), new ColumnConstraints());
+        grid.getColumnConstraints().get(1).setHgrow(Priority.ALWAYS);
+        ingredientField.setMaxWidth(Double.MAX_VALUE);
+        descriptionField.setMaxWidth(Double.MAX_VALUE);
+        pricePerTonField.setMaxWidth(Double.MAX_VALUE);
+        GridPane.setHgrow(ingredientField, Priority.ALWAYS);
+        GridPane.setHgrow(descriptionField, Priority.ALWAYS);
+        GridPane.setHgrow(pricePerTonField, Priority.ALWAYS);
         dialog.getDialogPane().setContent(grid);
 
         Node okButton = dialog.getDialogPane().lookupButton(ButtonType.OK);
@@ -344,6 +354,10 @@ public class MainController implements Initializable {
         grid.setVgap(10);
         grid.add(new Label("Feed Mix Name"), 0, 0);
         grid.add(feedMixNameField, 1, 0);
+        grid.getColumnConstraints().addAll(new ColumnConstraints(), new ColumnConstraints());
+        grid.getColumnConstraints().get(1).setHgrow(Priority.ALWAYS);
+        feedMixNameField.setMaxWidth(Double.MAX_VALUE);
+        GridPane.setHgrow(feedMixNameField, Priority.ALWAYS);
         dialog.getDialogPane().setContent(grid);
 
         dialog.setResultConverter(buttonType -> {
@@ -394,6 +408,12 @@ public class MainController implements Initializable {
         grid.add(ingredientSelector, 1, 0);
         grid.add(new Label("Amount (lbs)"), 0, 1);
         grid.add(amountField, 1, 1);
+        grid.getColumnConstraints().addAll(new ColumnConstraints(), new ColumnConstraints());
+        grid.getColumnConstraints().get(1).setHgrow(Priority.ALWAYS);
+        ingredientSelector.setMaxWidth(Double.MAX_VALUE);
+        amountField.setMaxWidth(Double.MAX_VALUE);
+        GridPane.setHgrow(ingredientSelector, Priority.ALWAYS);
+        GridPane.setHgrow(amountField, Priority.ALWAYS);
         dialog.getDialogPane().setContent(grid);
 
         dialog.setResultConverter(buttonType -> {
@@ -421,8 +441,10 @@ public class MainController implements Initializable {
         });
         Platform.runLater(ingredientSelector::requestFocus);
         dialog.showAndWait().ifPresent(input -> {
+            String selectedFeedMixName = selectedFeedMix.feedMixName;
             model.addFeedIngredient(selectedFeedMix, input);
             initializeFeedMixTreeTable();
+            selectAndExpandFeedMix(selectedFeedMixName);
         });
     }
 
@@ -466,6 +488,26 @@ public class MainController implements Initializable {
         if (cssUrl != null) {
             dialog.getDialogPane().getStylesheets().add(cssUrl.toExternalForm());
         }
+    }
+
+    private void selectAndExpandFeedMix(String feedMixName) {
+        TreeItem<MyTreeNode> root = feedmixtable.getRoot();
+        if (root == null) {
+            return;
+        }
+        root.getChildren().stream()
+            .filter(treeItem -> treeItem.getValue() instanceof FeedMix)
+            .filter(treeItem -> ((FeedMix) treeItem.getValue()).feedMixName.equals(feedMixName))
+            .findFirst()
+            .ifPresent(treeItem -> {
+                treeItem.setExpanded(true);
+                int row = feedmixtable.getRow(treeItem);
+                if (row >= 0) {
+                    feedmixtable.getSelectionModel().clearSelection();
+                    feedmixtable.getSelectionModel().select(row);
+                    feedmixtable.scrollTo(row);
+                }
+            });
     }
 
 
