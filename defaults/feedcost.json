@@ -1,5 +1,18 @@
 {
   "feedMixes": {
+    "HOG GROWER 18% BULK": {
+      "feedMixName": "HOG GROWER 18% BULK",
+      "ingredients": {
+        "CALCIUM": 20.0,
+        "CORN": 1410.0,
+        "DICAL": 12.0,
+        "LYSINE": 20.0,
+        "SALT": 4.0,
+        "SOY48": 538.0,
+        "SWINE MINERAL": 4.0,
+        "SWING VIT": 2.0
+      }
+    },
     "HighDairyMix": {
       "feedMixName": "HighDairyMix",
       "ingredients": {
@@ -34,33 +47,68 @@
     }
   },
   "ingredients": {
+    "CALCIUM": {
+      "name": "CALCIUM",
+      "description": "CALCIUM CARBONATE",
+      "pricePerTon": 700.0
+    },
+    "CORN": {
+      "name": "CORN",
+      "description": "WHOLE CORN",
+      "pricePerTon": 300.0
+    },
     "Canola": {
-	  "name": "Canola",
+      "name": "Canola",
       "description": "Canola Meal (48%)",
       "pricePerTon": 700.0
     },
     "Corn20": {
-	  "name": "Corn20",
+      "name": "Corn20",
       "description": "Corn Meal (20%)",
       "pricePerTon": 300.0
     },
     "CornP60": {
-	  "name": "CornP60",
+      "name": "CornP60",
       "description": "Corn Protein Meal (60%)",
       "pricePerTon": 500.0
     },
+    "DICAL": {
+      "name": "DICAL",
+      "description": "DICALCIUM PHOSPHATE",
+      "pricePerTon": 520.0
+    },
+    "LYSINE": {
+      "name": "LYSINE",
+      "description": "L-LYSINE 98.5%",
+      "pricePerTon": 1900.0
+    },
     "Oats": {
-	  "name": "Oats",
+      "name": "Oats",
       "description": "Rolled Oats",
       "pricePerTon": 600.0
     },
+    "SALT": {
+      "name": "SALT",
+      "description": "GRAIN MIXING SALT BULK",
+      "pricePerTon": 800.0
+    },
     "SOY48": {
-	  "name": "SOY48",
+      "name": "SOY48",
       "description": "Soybean Meal (48%)",
       "pricePerTon": 400.0
     },
+    "SWINE MINERAL": {
+      "name": "SWINE MINERAL",
+      "description": "SWING TRACE MIN PREMIX 48",
+      "pricePerTon": 2500.0
+    },
+    "SWING VIT": {
+      "name": "SWING VIT",
+      "description": "SWING VITAMIN PREMIX 48",
+      "pricePerTon": 3600.0
+    },
     "Wheat": {
-	  "name": "Wheat",
+      "name": "Wheat",
       "description": "Wheat mids",
       "pricePerTon": 900.0
     }
