@@ -65,7 +65,7 @@
 				<Menu mnemonicParsing="false" text="File" />
 				<Menu mnemonicParsing="false" text="Help">
 					<items>
-						<MenuItem mnemonicParsing="false" text="Version 0.0.0" />
+						<MenuItem mnemonicParsing="false"  />
 					</items>
 				</Menu>
 			</menus>

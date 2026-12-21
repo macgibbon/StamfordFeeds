@@ -1,7 +1,6 @@
 
 package feedcosts;
 
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -10,7 +9,6 @@ import static org.testfx.util.WaitForAsyncUtils.asyncFx;
 import static org.testfx.util.WaitForAsyncUtils.waitFor;
 import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 
-import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -23,10 +21,6 @@ import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.Start;
 import org.testfx.util.WaitForAsyncUtils;
 
-import feedcosts.FeedMix;
-import feedcosts.Ingredient;
-import feedcosts.MainApp;
-import feedcosts.Model;
 import javafx.application.Platform;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -209,7 +203,7 @@ public class GuiTest extends MainApp {
         robot.clickOn("Add Feed Ingredient");
 
         ComboBox<?> ingredientCombo = robot.lookup(".dialog-pane .combo-box").queryComboBox();
-        waitFor(asyncFx(() -> ingredientCombo.getSelectionModel().selectFirst()));
+        waitFor(asyncFx(() -> ingredientCombo.getSelectionModel().select(2)));
         waitForFxEvents();
         List<TextField> fields = dialogTextFields(robot);
 
@@ -239,7 +233,7 @@ public class GuiTest extends MainApp {
     void editFeedMixAmount(FxRobot robot) {
         robot.clickOn("Feed Mixes");
         TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable(robot);
-        TreeItem<FeedMix> mixNode = feedMixTable.getRoot().getChildren().get(0);
+        TreeItem<FeedMix> mixNode = feedMixTable.getRoot().getChildren().get(1);
         waitFor(asyncFx(() -> {
             mixNode.setExpanded(true);
         }));
@@ -258,7 +252,7 @@ public class GuiTest extends MainApp {
     void editFeedMixAmountWithNotNumber(FxRobot robot) {
         robot.clickOn("Feed Mixes");
         TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable(robot);
-        TreeItem<FeedMix> mixNode = feedMixTable.getRoot().getChildren().get(1);
+        TreeItem<FeedMix> mixNode = feedMixTable.getRoot().getChildren().get(2);
         waitFor(asyncFx(() -> {
             mixNode.setExpanded(true);
         }));
