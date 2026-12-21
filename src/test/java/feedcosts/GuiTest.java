@@ -1,6 +1,7 @@
 
-package testing;
+package feedcosts;
 
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -9,6 +10,8 @@ import static org.testfx.util.WaitForAsyncUtils.asyncFx;
 import static org.testfx.util.WaitForAsyncUtils.waitFor;
 import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -24,6 +27,7 @@ import feedcosts.FeedMix;
 import feedcosts.Ingredient;
 import feedcosts.MainApp;
 import feedcosts.Model;
+import javafx.application.Platform;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TabPane;
@@ -41,9 +45,28 @@ public class GuiTest extends MainApp {
     @Start
     public void onStart(Stage primaryStage) throws Exception {
         super.start(primaryStage);
- 
+
     }
-    
+
+    @Test
+    void forceErrorDisplay(FxRobot robot) {
+        robot.clickOn("Feed Mixes");
+        Method method = Util.reflectiveGetMethod(controller, "onDeleteFeedMix");
+        
+        Platform.runLater(() -> {
+            try {
+                method.invoke(controller);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        });
+
+        Util.delay(1);
+        WaitForAsyncUtils.waitForFxEvents();
+        robot.clickOn("OK");
+        Util.delay(2);
+    }
+
     @Test
     void addIngredientAddsRowAndModelEntry(FxRobot robot) {
         TableView<Ingredient> ingredientsTable = robot.lookup("#ingredientstable").queryTableView();
@@ -56,18 +79,15 @@ public class GuiTest extends MainApp {
         robot.clickOn(fields.get(1)).write("Barley Meal");
         robot.clickOn(fields.get(2)).write("275");
         robot.clickOn("OK");
-
         WaitForAsyncUtils.waitForFxEvents();
-        
-      
+
         Button saveButton = robot.lookup("#btnsave1").queryButton();
         assertFalse(saveButton.isDisabled());
 
-
         assertEquals(before + 1, ingredientsTable.getItems().size());
         assertNotNull(Model.getInstance().getIngredient("Barley"));
-        
-       // ingredientsTable = lookup("#ingredientstable").queryTableView();
+
+        // ingredientsTable = lookup("#ingredientstable").queryTableView();
         before = ingredientsTable.getItems().size();
         Ingredient firstIngredient = ingredientsTable.getItems().get(0);
 
@@ -82,10 +102,9 @@ public class GuiTest extends MainApp {
         assertTrue(saveButton.isDisabled());
 
         assertEquals(before - 1, ingredientsTable.getItems().size());
-      
+
     }
 
-    
     @Test
     void addIngredientCancelKeepsData(FxRobot robot) {
         TableView<Ingredient> ingredientsTable = robot.lookup("#ingredientstable").queryTableView();
@@ -97,7 +116,7 @@ public class GuiTest extends MainApp {
         WaitForAsyncUtils.waitForFxEvents();
         assertEquals(before, ingredientsTable.getItems().size());
     }
-    
+
     @SuppressWarnings({ "rawtypes", "unchecked" })
     @Test
     void editIngredientPriceUpdatesModel(FxRobot robot) {
@@ -111,8 +130,6 @@ public class GuiTest extends MainApp {
         double updatedPrice = Model.getInstance().getIngredients().values().toArray(new Ingredient[0])[0].pricePerTon();
         assertTrue(Math.abs(updatedPrice - 701) < 0.0001);
     }
-  
-    
 
     @Test
     void addAndDeletedFeedMix(FxRobot robot) {
@@ -129,8 +146,7 @@ public class GuiTest extends MainApp {
 
         assertEquals(before + 1, feedMixTable.getRoot().getChildren().size());
         assertNotNull(Model.getInstance().getFeedMixes().get("StarterMix"));
-        
-        
+
         TreeItem<FeedMix> mixNode = feedMixTable.getRoot().getChildren().get(0);
         before = mixNode.getChildren().size();
 
@@ -151,8 +167,7 @@ public class GuiTest extends MainApp {
         TreeItem<FeedMix> updatedMixNode = feedMixTable.getRoot().getChildren().get(0);
         assertEquals(before, updatedMixNode.getChildren().size());
     }
-    
-    
+
     @Test
     void addIngredientToFeedMixNoAmount(FxRobot robot) {
         TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable(robot);
@@ -165,21 +180,19 @@ public class GuiTest extends MainApp {
         }));
         waitForFxEvents();
         WaitForAsyncUtils.waitForFxEvents();
-        
 
         robot.clickOn("Add Feed Ingredient");
 
         ComboBox<?> ingredientCombo = robot.lookup(".dialog-pane .combo-box").queryComboBox();
         waitFor(asyncFx(() -> ingredientCombo.getSelectionModel().selectFirst()));
         waitForFxEvents();
-      
+
         robot.clickOn("OK");
         WaitForAsyncUtils.waitForFxEvents();
         robot.clickOn("OK");
 
-      
     }
-    
+
     @Test
     void addAndDeleteIngredientToFeedMix(FxRobot robot) {
         TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable(robot);
@@ -192,7 +205,6 @@ public class GuiTest extends MainApp {
         }));
         waitForFxEvents();
         WaitForAsyncUtils.waitForFxEvents();
-        
 
         robot.clickOn("Add Feed Ingredient");
 
@@ -206,63 +218,61 @@ public class GuiTest extends MainApp {
         robot.clickOn("OK");
 
         WaitForAsyncUtils.waitForFxEvents();
-        
-        
+
         TreeItem<FeedMix> updatedMixNode = feedMixTable.getRoot().getChildren().get(0);
         assertEquals(before + 1, updatedMixNode.getChildren().size());
         waitFor(asyncFx(() -> {
             updatedMixNode.setExpanded(true);
-      //      feedMixTable.getSelectionModel().select(mixNode);
+            // feedMixTable.getSelectionModel().select(mixNode);
         }));
         waitForFxEvents();
         WaitForAsyncUtils.waitForFxEvents();
         robot.clickOn("Canola");
 
- 
         robot.clickOn("Delete Feed Ingredient");
         WaitForAsyncUtils.waitForFxEvents();
         TreeItem<FeedMix> afterDeletionMixNode = feedMixTable.getRoot().getChildren().get(0);
-        assertEquals(before, afterDeletionMixNode.getChildren().size()); 
+        assertEquals(before, afterDeletionMixNode.getChildren().size());
     }
-    
+
     @Test
     void editFeedMixAmount(FxRobot robot) {
         robot.clickOn("Feed Mixes");
         TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable(robot);
         TreeItem<FeedMix> mixNode = feedMixTable.getRoot().getChildren().get(0);
         waitFor(asyncFx(() -> {
-            mixNode.setExpanded(true);    
+            mixNode.setExpanded(true);
         }));
         waitForFxEvents();
-        robot.doubleClickOn("1400.00");    
+        robot.doubleClickOn("1400.00");
         robot.write("1401");
         robot.type(javafx.scene.input.KeyCode.ENTER);
         waitForFxEvents();
-  
-        double amount = Model.getInstance().getFeedMixes().get("HighDairyMix").getIngredients().get("Corn20").doubleValue();
-        assertTrue(Math.abs(amount - 1401) < 0.0001);        
+
+        double amount = Model.getInstance().getFeedMixes().get("HighDairyMix").getIngredients().get("Corn20")
+                .doubleValue();
+        assertTrue(Math.abs(amount - 1401) < 0.0001);
     }
-    
+
     @Test
     void editFeedMixAmountWithNotNumber(FxRobot robot) {
         robot.clickOn("Feed Mixes");
         TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable(robot);
         TreeItem<FeedMix> mixNode = feedMixTable.getRoot().getChildren().get(1);
         waitFor(asyncFx(() -> {
-            mixNode.setExpanded(true);    
+            mixNode.setExpanded(true);
         }));
         waitForFxEvents();
-        robot.doubleClickOn("1800.00");    
+        robot.doubleClickOn("1800.00");
         robot.write("xxx");
         robot.type(javafx.scene.input.KeyCode.ENTER);
-   
+
         waitForFxEvents();
 
         double amount = Model.getInstance().getFeedMixes().get("HorseMix").getIngredients().get("Oats").doubleValue();
-        assertTrue(Math.abs(amount - 1800) < 0.0001);        
+        assertTrue(Math.abs(amount - 1800) < 0.0001);
     }
 
-   
     @Test
     void addFeedIngredientWithZeroAmountDoesNotModifyFeedMix(FxRobot robot) {
         TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable(robot);
@@ -301,7 +311,7 @@ public class GuiTest extends MainApp {
         robot.clickOn(fields.get(2)).write("250");
         robot.clickOn("OK");
         robot.clickOn("OK");
-    
+
         WaitForAsyncUtils.waitForFxEvents();
 
         assertEquals(before, ingredientsTable.getItems().size());
@@ -319,7 +329,7 @@ public class GuiTest extends MainApp {
         robot.clickOn(fields.get(2)).write("Bad Price");
         robot.clickOn("OK");
         robot.clickOn("OK");
-        
+
         WaitForAsyncUtils.waitForFxEvents();
 
         assertEquals(before, ingredientsTable.getItems().size());
@@ -337,14 +347,14 @@ public class GuiTest extends MainApp {
 
         assertEquals(before, feedMixTable.getRoot().getChildren().size());
     }
-    
+
     @Test
     void addFeedMixButCancel(FxRobot robot) {
         TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable(robot);
         int before = feedMixTable.getRoot().getChildren().size();
 
         robot.clickOn("Add Feed Mix");
-        robot.clickOn("Cancel");  
+        robot.clickOn("Cancel");
         WaitForAsyncUtils.waitForFxEvents();
 
         assertEquals(before, feedMixTable.getRoot().getChildren().size());
@@ -360,7 +370,7 @@ public class GuiTest extends MainApp {
         robot.clickOn(fields.get(0)).write("HighDairyMix");
         robot.clickOn("OK");
         robot.clickOn("OK");
-   
+
         WaitForAsyncUtils.waitForFxEvents();
 
         assertEquals(before, feedMixTable.getRoot().getChildren().size());
@@ -388,19 +398,19 @@ public class GuiTest extends MainApp {
         robot.clickOn(fields.get(0)).write("abc");
         robot.clickOn("OK");
         robot.clickOn("OK");
-       
+
         WaitForAsyncUtils.waitForFxEvents();
 
         assertEquals(before, mixNode.getChildren().size());
     }
-    
+
     protected List<TextField> dialogTextFields(FxRobot robot) {
         WaitForAsyncUtils.waitForFxEvents();
         List<TextField> fields = new ArrayList<>(robot.lookup(".dialog-pane .text-field").queryAllAs(TextField.class));
         fields.sort(Comparator.comparingDouble(TextField::getLayoutY));
         return fields;
     }
-    
+
     protected TreeTableView<FeedMix> selectFeedMixTabAndGetTable(FxRobot robot) {
         TabPane tabPane = robot.lookup("#tabpane").query();
         waitFor(asyncFx(() -> tabPane.getSelectionModel().select(1)));
@@ -408,9 +418,32 @@ public class GuiTest extends MainApp {
         WaitForAsyncUtils.waitForFxEvents();
         return robot.lookup("#feedmixtable").query();
     }
-    
-   
-    
 
-   
+    @Test
+    void testErrorDisplayGetCause(FxRobot robot) {
+        IllegalArgumentException initialException = new IllegalArgumentException("Deliberate Test Error");
+        Throwable error = new RuntimeException("Top level error", initialException);
+        Throwable cause = ErrorDisplay.getCause(error);
+        assertTrue(cause instanceof IllegalArgumentException);
+        assertEquals("Deliberate Test Error", cause.getMessage());
+
+        Throwable cause2 = ErrorDisplay.getCause(initialException);
+        assertTrue(cause2 instanceof IllegalArgumentException);
+        assertEquals("Deliberate Test Error", cause2.getMessage());
+    }
+
+    @Test
+    void testFeedMixComponenttoString(FxRobot robot) {
+        FeedMixComponent fmc = new FeedMixComponent("TMix", "Corn", "Corn meal 19%", 100.0);
+        String actual = fmc.toString();
+        String expected = "100.0 lbs of Corn(Corn meal 19%)";
+        assertEquals(expected, actual);
+    }
+
+    @Test
+    void testConstructors(FxRobot robot) {
+        Alerts alerts = new Alerts();
+        assertNotNull(alerts);
+    }
+
 }

@@ -132,21 +132,12 @@ public class Model {
 		 isDirty.set(true);
 	}
 
-	public Double getPriceTon(String ingredientName) {
-		return ingredients.get(ingredientName).pricePerTon();
-	}
 
 	public String getDescription(String ingredientName) {
 		return ingredients.get(ingredientName).description();
 	}
 
-	public void clearIngredients() {
-		ingredients.clear();
-		this.ingredientList.setAll(ingredients.values());
-		refreshFeedMixes();
-		 isDirty.set(true);
-	}
-
+	
 	public Ingredient getIngredient(String string) {
 		return ingredients.get(string);
 	}
@@ -161,13 +152,6 @@ public class Model {
 		 isDirty.set(true);
 	}
 
-    public boolean isIngredientUsed(String selectedName) {
-       boolean firstMatch = feedMixes.values().stream()
-               .flatMap(feedMix -> feedMix.ingredients.keySet().stream())
-               .anyMatch(name -> selectedName.equals(name));     
-        return firstMatch;
-    }
-
     public void setDirty(boolean b) {
         isDirty.set(b);       
     }
@@ -177,7 +161,6 @@ public class Model {
         feedMix.getIngredients().put(ingredientName, newLbs);
         refreshFeedMixes();
         isDirty.set(true);
-        
     }
 
     public void removeFeedIngredient(String feedMixName, String ingredientName) {

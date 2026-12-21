@@ -1,6 +1,8 @@
 package feedcosts;
 
 import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.PrintStream;
 import java.net.URL;
 
 import javafx.application.Application;
@@ -19,29 +21,28 @@ public class MainApp extends Application {
     protected MainController controller;
     private DefaultsLoader defaultsLoader;
     private ErrorCatcher errorCatcher;
+    public static SimpleStringProperty version = new SimpleStringProperty("Development IDE");
 
+    @Override
+    public void start(Stage primaryStage) throws FileNotFoundException {
 
-	@Override
-	public void start(Stage primaryStage) {
-	    SimpleStringProperty version = new SimpleStringProperty("Development IDE");
         File userHome = new File(System.getProperty("user.home"));
         File appDir = new File(userHome, ".feedcosts");
         appDir.mkdirs();
         try {
-          
+            errorCatcher = new ErrorCatcher(appDir);
             defaultsLoader = new DefaultsLoader(appDir);
             defaultsLoader.loadDefaults();
-            errorCatcher = new ErrorCatcher(appDir, primaryStage); 
 
             version.set("Feed Coster " + System.getProperty("jpackage.app-version", "Development"));
             primaryStage.titleProperty().bind(version);
-            
+
             currentStage = primaryStage;
             URL resource = MainApp.class.getResource("MainView.fxml");
             FXMLLoader loader = new FXMLLoader(resource);
             BorderPane root = (BorderPane) loader.load();
             controller = loader.getController();
-           
+
             Rectangle2D primScreenBounds = Screen.getPrimary().getVisualBounds();
             double width = primScreenBounds.getWidth();
             double height = primScreenBounds.getHeight();
@@ -52,20 +53,22 @@ public class MainApp extends Application {
             primaryStage.setScene(scene);
             primaryStage.show();
         } catch (Throwable t) {
-            errorCatcher.showErrorDialog(Thread.currentThread(), t);
-            Platform.exit();
+            File file = new File(userHome + "/.barcoder/StartupCrash.log");
+            file.getParentFile().mkdirs();
+            try (PrintStream fos = new PrintStream(file)) {
+                t.printStackTrace(fos);
+            }
+                } finally {
+            errorCatcher.close();
         }
-        finally {
-           errorCatcher.close();
-        }
-	}
+    }
 
-	   public static void main(String[] args) {
-	        launch(args);
-	    }
+    public static void main(String[] args) {
+        launch(args);
+    }
 
-	    public static void close() {
-	        Platform.runLater(() -> currentStage.close());
-	    }
+    public static void close() {
+        Platform.runLater(() -> currentStage.close());
+    }
 
 }

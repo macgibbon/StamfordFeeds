@@ -16,16 +16,8 @@ public class IngredientTableCell extends TableCell<Ingredient, Object> {
         if (empty | item == null) {
             setText(null);
             setGraphic(null);
-        } else {
-            String text = switch (item) {
-                case Number d -> { 
-                    yield String.format("%.2f", d);
-                }
-                 default -> {
-                     yield item.toString();
-                 }
-            };
-            setText(text);
+        } else {           
+            setText(item.toString());
             setGraphic(null);
         }
       

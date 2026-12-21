@@ -20,7 +20,7 @@ public class ErrorCatcher {
     private static File appDir;
 
     
-    public ErrorCatcher(File anAppDir, Stage currentStage) throws IOException {
+    public ErrorCatcher(File anAppDir) throws IOException {
         super();           
         appDir = anAppDir;
         Thread.setDefaultUncaughtExceptionHandler((Thread t, Throwable e) -> showErrorDialog(t, e)); 
@@ -41,16 +41,5 @@ public class ErrorCatcher {
     public void close() {
         fh.close();        
     }
-
-    public static void printCrashLog( Throwable t) {
-        File file = new File(appDir, "StartupCrash.log");
-        try (PrintStream fos = new PrintStream(file)) {
-            t.printStackTrace(fos);
-        } catch (FileNotFoundException e) {
-            // last resort, print to console
-            t.printStackTrace();
-        };
-        
-    }    
 
 }
