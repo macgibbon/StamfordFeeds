@@ -66,3 +66,8 @@
 .tree-table-view.zebra-table .tree-table-row-cell:filled:selected .text {
 	-fx-fill: -fx-selection-bar-text;
 }
+
+.dialog-pane {
+    -fx-pref-width: 500px;
+  
+}

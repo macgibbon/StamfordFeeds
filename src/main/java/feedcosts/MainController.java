@@ -10,15 +10,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 
+import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
@@ -268,6 +271,7 @@ public class MainController implements Initializable {
         dialog.setTitle("Add Ingredient");
         dialog.setHeaderText("Enter ingredient details");
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        applyDialogStyles(dialog);
 
         TextField ingredientField = new TextField();
         TextField descriptionField = new TextField();
@@ -284,29 +288,38 @@ public class MainController implements Initializable {
         grid.add(pricePerTonField, 1, 2);
         dialog.getDialogPane().setContent(grid);
 
+        Node okButton = dialog.getDialogPane().lookupButton(ButtonType.OK);
+        okButton.addEventFilter(ActionEvent.ACTION, event -> {
+            String ingredientName = ingredientField.getText().trim();
+            String description = descriptionField.getText().trim();
+            String priceText = pricePerTonField.getText().trim();
+
+            if (ingredientName.isEmpty() || description.isEmpty() || priceText.isEmpty()) {
+                showInputError("All fields are required.");
+                event.consume();
+                return;
+            }
+            try {
+                Double.parseDouble(priceText);
+            } catch (NumberFormatException ex) {
+                showInputError("Price / Ton must be a valid number.");
+                event.consume();
+            }
+        });
+
         dialog.setResultConverter(buttonType -> {
             if (buttonType != ButtonType.OK) {
                 return null;
             }
-            String ingredientName =  ingredientField.getText().trim();
+            String ingredientName = ingredientField.getText().trim();
             String description = descriptionField.getText().trim();
-            String priceText =  pricePerTonField.getText().trim();
-            if (ingredientName.isEmpty() | description.isEmpty() | priceText.isEmpty()) {
-                showInputError("All fields are required.");
-                return null;
-            }
-            try {
-                double pricePerTon = Double.parseDouble(priceText);
-                return new Ingredient(ingredientName, description, pricePerTon);
-            } catch (NumberFormatException ex) {
-                showInputError("Price / Ton must be a valid number.");
-                return null;
-            }
+            double pricePerTon = Double.parseDouble(pricePerTonField.getText().trim());
+            return new Ingredient(ingredientName, description, pricePerTon);
         });
-
+        Platform.runLater(ingredientField::requestFocus);
         dialog.showAndWait().ifPresent(ingredient -> {
             model.putIngredient(ingredient.name(), ingredient);
-         
+
         });
     }
 
@@ -323,6 +336,7 @@ public class MainController implements Initializable {
         dialog.setTitle("Add Feed Mix");
         dialog.setHeaderText("Enter feed mix details");
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        applyDialogStyles(dialog);
 
         TextField feedMixNameField = new TextField();
         GridPane grid = new GridPane();
@@ -347,7 +361,7 @@ public class MainController implements Initializable {
             }
             return new FeedMix(feedMixName, Map.of());
         });
-
+        Platform.runLater(feedMixNameField::requestFocus);
         dialog.showAndWait().ifPresent(feedMix -> {
             model.putFeedMix(feedMix);
             initializeFeedMixTreeTable();
@@ -367,6 +381,7 @@ public class MainController implements Initializable {
         dialog.setTitle("Add Feed Ingredient");
         dialog.setHeaderText("Add ingredient to " + selectedFeedMix.feedMixName);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        applyDialogStyles(dialog);
 
         ComboBox<Ingredient> ingredientSelector = new ComboBox<>(model.ingredientList);
         ingredientSelector.getSelectionModel().selectFirst();
@@ -404,7 +419,7 @@ public class MainController implements Initializable {
                 return null;
             }
         });
-
+        Platform.runLater(ingredientSelector::requestFocus);
         dialog.showAndWait().ifPresent(input -> {
             model.addFeedIngredient(selectedFeedMix, input);
             initializeFeedMixTreeTable();
@@ -420,8 +435,12 @@ public class MainController implements Initializable {
     }
 
     @FXML
-    private void onSaveCosts() throws IOException {
-        model.save();  
+    public void onSaveCosts() {
+        try {
+            model.save();
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to save costs", e);
+        }  
     }
 
     private StringConverter<Double> stringToAmountConverter() {
@@ -440,7 +459,14 @@ public class MainController implements Initializable {
 
     private static String formatAmount(Double value) {
         return String.format("%.2f", value);
-    } 
+    }
+
+    private static void applyDialogStyles(Dialog<?> dialog) {
+        URL cssUrl = MainController.class.getResource("/feedcosts/styles.css");
+        if (cssUrl != null) {
+            dialog.getDialogPane().getStylesheets().add(cssUrl.toExternalForm());
+        }
+    }
 
 
     private static double estimatedDoubleHeaderWidth(String headerText) {        

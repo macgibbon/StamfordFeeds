@@ -44,6 +44,9 @@ public class MainApp extends Application {
             FXMLLoader loader = new FXMLLoader(resource);
             BorderPane root = (BorderPane) loader.load();
             controller = loader.getController();
+            primaryStage.setOnCloseRequest(event -> {
+                controller.onSaveCosts();
+            });
 
             Rectangle2D primScreenBounds = Screen.getPrimary().getVisualBounds();
             double width = primScreenBounds.getWidth();
