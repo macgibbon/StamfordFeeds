@@ -5,7 +5,7 @@
 	<groupId>Stamford</groupId>
 	<artifactId>feeds</artifactId>
 	<version>1.0.0</version>
-	<name>Stamford Feeds</name>
+	<name>FeedCoster</name>
 	<description>Stamford Feeds application.</description>
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -17,7 +17,7 @@
 		<gson.version>2.15.0</gson.version>
 		<junit.jupiter.version>5.10.2</junit.jupiter.version>
 		<testfx.version>4.0.18</testfx.version>
-		<main.class>feedcosts.Launcher</main.class>
+		<main.class>feedcosts.MainApp</main.class>
 		<module.name>stamford</module.name>
 		<vendor>Stamford Feeds</vendor>
 	</properties>
@@ -124,7 +124,7 @@
 									<directory>${basedir}</directory>
 									<filtering>true</filtering>
 									<includes>
-										<include>default*.csv</include>
+										<include>*.json</include>
 									</includes>
 								</resource>
 							</resources>
@@ -224,7 +224,7 @@
 				<version>1.6.4</version>
 
 				<configuration>
-					<name>Stamford Feeds</name>
+					<name>FeedCoster</name>
 					<appVersion>${project.version}</appVersion>
 					<vendor>${vendor}</vendor>
 					<input>target\shade\</input>
@@ -238,7 +238,7 @@
 					<winDirChooser>true</winDirChooser>
 					<winShortcut>true</winShortcut>
 					<winMenu>true</winMenu>
-					<winMenuGroup>Stamford Feeds</winMenuGroup>
+					<winMenuGroup>Stamford Farmers Cooperative</winMenuGroup>
 				</configuration>
 
 				<executions>
