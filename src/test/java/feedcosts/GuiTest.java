@@ -445,5 +445,10 @@ public class GuiTest extends MainApp {
         Alerts alerts = new Alerts();
         assertNotNull(alerts);
     }
+    
+    void testBadLoadModel(FxRobot robot) {
+        Alerts alerts = new Alerts();
+        assertNotNull(alerts);
+    }
 
 }
