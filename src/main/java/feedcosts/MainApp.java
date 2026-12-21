@@ -16,6 +16,8 @@ import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 public class MainApp extends Application {
+    //Todo: Add pig sample feed mix.
+    //Todo: add custum icon for the app.
 
     private static Stage currentStage;
     protected MainController controller;
