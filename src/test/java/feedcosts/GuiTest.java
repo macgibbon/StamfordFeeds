@@ -64,7 +64,7 @@ public class GuiTest extends MainApp {
     }
 
     @Test
-    void addIngredientAddsRowAndModelEntry(FxRobot robot) {
+    void addAndDeleteIngredient(FxRobot robot) {
         TableView<Ingredient> ingredientsTable = robot.lookup("#ingredientstable").queryTableView();
         int before = ingredientsTable.getItems().size();
         robot.clickOn("Add Ingredient");
@@ -176,6 +176,12 @@ public class GuiTest extends MainApp {
         robot.clickOn("OK");
         WaitForAsyncUtils.waitForFxEvents();
         robot.clickOn("OK");
+        List<TextField> fields = dialogTextFields(robot);
+
+        robot.clickOn(fields.get(0)).write("100");
+
+        robot.clickOn("OK");
+
 
     }
 
