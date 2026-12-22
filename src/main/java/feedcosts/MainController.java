@@ -303,7 +303,7 @@ public class MainController implements Initializable {
             String description = descriptionField.getText().trim();
             String priceText = pricePerTonField.getText().trim();
 
-            if (ingredientName.isEmpty() || description.isEmpty() || priceText.isEmpty()) {
+            if (ingredientName.isEmpty() | description.isEmpty() | priceText.isEmpty()) {
                 showInputError("All fields are required.");
                 event.consume();
                 return;
@@ -456,12 +456,8 @@ public class MainController implements Initializable {
     }
 
     @FXML
-    public void onSaveCosts() {
-        try {
-            model.save();
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to save costs", e);
-        }  
+    public void onSaveCosts() {    
+            model.save(); 
     }
 
     private StringConverter<Double> stringToAmountConverter() {
@@ -484,31 +480,23 @@ public class MainController implements Initializable {
 
     private static void applyDialogStyles(Dialog<?> dialog) {
         URL cssUrl = MainController.class.getResource("/feedcosts/styles.css");
-        if (cssUrl != null) {
-            dialog.getDialogPane().getStylesheets().add(cssUrl.toExternalForm());
-        }
+        dialog.getDialogPane().getStylesheets().add(cssUrl.toExternalForm());
     }
 
     private void selectAndExpandFeedMix(String feedMixName) {
         TreeItem<MyTreeNode> root = feedmixtable.getRoot();
-        if (root == null) {
-            return;
-        }
         root.getChildren().stream()
             .filter(treeItem -> treeItem.getValue() instanceof FeedMix)
-            .filter(treeItem -> ((FeedMix) treeItem.getValue()).feedMixName.equals(feedMixName))
-            .findFirst()
+            .filter(treeItem -> ((FeedMix) treeItem.getValue()).feedMixName.equals(feedMixName)).findFirst()
             .ifPresent(treeItem -> {
-                treeItem.setExpanded(true);
-                int row = feedmixtable.getRow(treeItem);
-                if (row >= 0) {
+                    treeItem.setExpanded(true);
+                    int row = feedmixtable.getRow(treeItem);
+
                     feedmixtable.getSelectionModel().clearSelection();
                     feedmixtable.getSelectionModel().select(row);
                     feedmixtable.scrollTo(row);
-                }
             });
     }
-
 
     private static double estimatedDoubleHeaderWidth(String headerText) {        
         Text textNode = new Text(headerText); 
