@@ -11,6 +11,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.logging.SimpleFormatter;
 
+import javafx.application.Platform;
 import javafx.stage.Stage;
 
 public class ErrorCatcher {
@@ -35,7 +36,7 @@ public class ErrorCatcher {
     public void showErrorDialog(Thread t, Throwable e) {
         logger.log(Level.SEVERE, "Exception in showErrorDialog", e);
         ErrorDisplay erroDisplay = new ErrorDisplay(t, e, logger);
-        erroDisplay.show();
+        Platform.runLater(()-> erroDisplay.show());
     }
    
     public void close() {

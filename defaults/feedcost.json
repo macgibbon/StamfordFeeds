@@ -1,5 +1,13 @@
 {
   "feedMixes": {
+    "Garret Sitts Spec": {
+      "feedMixName": "Garret Sitts Spec",
+      "ingredients": {}
+    },
+    "Garret Sitts spec mix": {
+      "feedMixName": "Garret Sitts spec mix",
+      "ingredients": {}
+    },
     "HOG GROWER 18% BULK": {
       "feedMixName": "HOG GROWER 18% BULK",
       "ingredients": {
@@ -16,17 +24,10 @@
     "HighDairyMix": {
       "feedMixName": "HighDairyMix",
       "ingredients": {
-        "Corn20": 1400.0,
+        "Corn20": 1300.0,
         "CornP60": 200.0,
         "Oats": 200.0,
         "SOY48": 300.0
-      }
-    },
-    "HorseMix": {
-      "feedMixName": "HorseMix",
-      "ingredients": {
-        "Canola": 200.0,
-        "Oats": 1800.0
       }
     },
     "MidDairyMix": {
@@ -35,6 +36,34 @@
         "Corn20": 1500.0,
         "Oats": 300.0,
         "SOY48": 200.0
+      }
+    },
+    "Stamford Beef Finisher": {
+      "feedMixName": "Stamford Beef Finisher",
+      "ingredients": {
+        "CALCIUM": 10.0,
+        "DD Grains": 400.0,
+        "Molasses": 202.0,
+        "SALT": 8.0,
+        "SOY48": 170.0,
+        "Stamford Base Mix": 10.0,
+        "Steam Flake Corn": 1000.0,
+        "Wheat": 200.0
+      }
+    },
+    "Stamford Egg Layer": {
+      "feedMixName": "Stamford Egg Layer",
+      "ingredients": {
+        "CALCIUM": 90.0,
+        "CORN": 1310.4,
+        "DICAL": 16.0,
+        "Methionie DL": 2.0,
+        "Oro Glow 20": 1.6,
+        "Oyster Shells": 80.0,
+        "Poultry TM Premix 42": 6.0,
+        "Poultry Vit premix 43": 6.0,
+        "SALT": 8.0,
+        "SOY48": 480.0
       }
     },
     "lowDairyMix": {
@@ -47,20 +76,20 @@
     }
   },
   "ingredients": {
+    "13-2 Rumensin": {
+      "name": "13-2 Rumensin",
+      "description": "13-2 Rumensin",
+      "pricePerTon": 1.0
+    },
     "CALCIUM": {
       "name": "CALCIUM",
       "description": "CALCIUM CARBONATE",
-      "pricePerTon": 700.0
+      "pricePerTon": 344.0
     },
     "CORN": {
       "name": "CORN",
       "description": "WHOLE CORN",
-      "pricePerTon": 300.0
-    },
-    "Canola": {
-      "name": "Canola",
-      "description": "Canola Meal (48%)",
-      "pricePerTon": 700.0
+      "pricePerTon": 210.0
     },
     "Corn20": {
       "name": "Corn20",
@@ -72,45 +101,110 @@
       "description": "Corn Protein Meal (60%)",
       "pricePerTon": 500.0
     },
+    "DD Grains": {
+      "name": "DD Grains",
+      "description": "DD Grains",
+      "pricePerTon": 270.0
+    },
     "DICAL": {
       "name": "DICAL",
       "description": "DICALCIUM PHOSPHATE",
-      "pricePerTon": 520.0
+      "pricePerTon": 1234.0
     },
     "LYSINE": {
       "name": "LYSINE",
       "description": "L-LYSINE 98.5%",
-      "pricePerTon": 1900.0
+      "pricePerTon": 2658.0
+    },
+    "MTB 100": {
+      "name": "MTB 100",
+      "description": "MTB 100",
+      "pricePerTon": 1.0
+    },
+    "Mag Ox": {
+      "name": "Mag Ox",
+      "description": "Mag Ox",
+      "pricePerTon": 1.0
+    },
+    "Methionie DL": {
+      "name": "Methionie DL",
+      "description": "amino acid",
+      "pricePerTon": 5065.0
+    },
+    "Molasses": {
+      "name": "Molasses",
+      "description": "Molasses",
+      "pricePerTon": 354.0
     },
     "Oats": {
       "name": "Oats",
       "description": "Rolled Oats",
       "pricePerTon": 600.0
     },
+    "Oro Glow 20": {
+      "name": "Oro Glow 20",
+      "description": "color",
+      "pricePerTon": 23380.0
+    },
+    "Oyster Shells": {
+      "name": "Oyster Shells",
+      "description": "Oyster Shells",
+      "pricePerTon": 672.0
+    },
+    "Poultry TM Premix 42": {
+      "name": "Poultry TM Premix 42",
+      "description": "mineral",
+      "pricePerTon": 2000.0
+    },
+    "Poultry Vit premix 43": {
+      "name": "Poultry Vit premix 43",
+      "description": "Vitamin",
+      "pricePerTon": 2052.0
+    },
     "SALT": {
       "name": "SALT",
       "description": "GRAIN MIXING SALT BULK",
-      "pricePerTon": 800.0
+      "pricePerTon": 315.0
     },
     "SOY48": {
       "name": "SOY48",
       "description": "Soybean Meal (48%)",
-      "pricePerTon": 400.0
+      "pricePerTon": 478.0
     },
     "SWINE MINERAL": {
       "name": "SWINE MINERAL",
       "description": "SWING TRACE MIN PREMIX 48",
-      "pricePerTon": 2500.0
+      "pricePerTon": 2140.0
     },
     "SWING VIT": {
       "name": "SWING VIT",
       "description": "SWING VITAMIN PREMIX 48",
-      "pricePerTon": 3600.0
+      "pricePerTon": 1206.0
+    },
+    "Selenium .06": {
+      "name": "Selenium .06",
+      "description": "Selenium .06",
+      "pricePerTon": 1.0
+    },
+    "Stamford Base Mix": {
+      "name": "Stamford Base Mix",
+      "description": "Stamford Base Mix",
+      "pricePerTon": 1118.0
+    },
+    "Steam Flake Corn": {
+      "name": "Steam Flake Corn",
+      "description": "Steam Flake Corn",
+      "pricePerTon": 313.0
     },
     "Wheat": {
       "name": "Wheat",
       "description": "Wheat mids",
       "pricePerTon": 900.0
+    },
+    "Zinpro 40": {
+      "name": "Zinpro 40",
+      "description": "Zinpro 40",
+      "pricePerTon": 100.0
     }
   }
 }

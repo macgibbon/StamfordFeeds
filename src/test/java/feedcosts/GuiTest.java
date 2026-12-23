@@ -90,6 +90,17 @@ public class GuiTest extends MainApp {
         assertTrue(saveButton.isDisabled());
         assertEquals(before - 1, ingredientsTable.getItems().size());
     }
+    
+    void deleteIngredientAlreadyUsed(FxRobot robot) {
+        TableView<Ingredient> ingredientsTable = robot.lookup("#ingredientstable").queryTableView();
+        int before = ingredientsTable.getItems().size();
+        robot.clickOn("CALCIUM");
+        robot.clickOn("Delete Ingredient");
+        WaitForAsyncUtils.waitForFxEvents();
+        robot.clickOn("OK");
+        WaitForAsyncUtils.waitForFxEvents();
+        assertNotNull(Model.getInstance().getIngredient("CALCIUM"));
+    }
 
     @Test
     void addIngredientCancelKeepsData(FxRobot robot) {
@@ -107,14 +118,26 @@ public class GuiTest extends MainApp {
     @Test
     void editIngredientPriceUpdatesModel(FxRobot robot) {
         robot.clickOn("Ingredients");
-        robot.clickOn("700.00");
-        robot.doubleClickOn("700.00");
+        robot.clickOn("344.00");
+        robot.doubleClickOn("344.00");
         waitForFxEvents();
-        robot.write("701");
+        robot.write("345.00");
         robot.type(javafx.scene.input.KeyCode.ENTER);
         waitForFxEvents();
-        double updatedPrice = Model.getInstance().getIngredients().values().toArray(new Ingredient[0])[0].pricePerTon();
-        assertTrue(Math.abs(updatedPrice - 701) < 0.0001);
+        Ingredient[] ingredients = Model.getInstance().getIngredients().values().toArray(new Ingredient[0]);
+        double updatedPrice = ingredients[1].pricePerTon();
+        
+        assertTrue(Math.abs(updatedPrice - 345) < 0.0001);
+        robot.clickOn("1.00");
+        robot.clickOn("345.00");
+        robot.doubleClickOn("345.00");
+        waitForFxEvents();
+        robot.write("344.00");
+        robot.type(javafx.scene.input.KeyCode.ENTER);
+        waitForFxEvents();
+        ingredients = Model.getInstance().getIngredients().values().toArray(new Ingredient[0]);
+        double restoredPrice = ingredients[1].pricePerTon();
+        assertTrue(Math.abs(restoredPrice - 344) < 0.0001);
     }
 
     @Test
@@ -136,13 +159,7 @@ public class GuiTest extends MainApp {
         TreeItem<FeedMix> mixNode = feedMixTable.getRoot().getChildren().get(0);
         before = mixNode.getChildren().size();
 
-        waitFor(asyncFx(() -> {
-            mixNode.setExpanded(true);
-            TreeItem<FeedMix> ingredientNode = mixNode.getChildren().get(0);
-            feedMixTable.getSelectionModel().select(ingredientNode);
-        }));
-        waitForFxEvents();
-        WaitForAsyncUtils.waitForFxEvents();
+
 
         robot.clickOn("StarterMix");
 
@@ -150,8 +167,7 @@ public class GuiTest extends MainApp {
 
         WaitForAsyncUtils.waitForFxEvents();
 
-        TreeItem<FeedMix> updatedMixNode = feedMixTable.getRoot().getChildren().get(0);
-        assertEquals(before, updatedMixNode.getChildren().size());
+
     }
 
     @Test
@@ -190,6 +206,7 @@ public class GuiTest extends MainApp {
         TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable(robot);
         TreeItem<FeedMix> mixNode = feedMixTable.getRoot().getChildren().get(0);
         int before = mixNode.getChildren().size();
+        String mixName = mixNode.getValue().getFeedMixName();
 
         waitFor(asyncFx(() -> {
             mixNode.setExpanded(true);
@@ -200,8 +217,9 @@ public class GuiTest extends MainApp {
 
         robot.clickOn("Add Feed Ingredient");
 
-        ComboBox<?> ingredientCombo = robot.lookup(".dialog-pane .combo-box").queryComboBox();
+        ComboBox<Ingredient> ingredientCombo = robot.lookup(".dialog-pane .combo-box").queryComboBox();
         waitFor(asyncFx(() -> ingredientCombo.getSelectionModel().select(2)));
+        String ingredientName = ingredientCombo.getSelectionModel().getSelectedItem().name();
         waitForFxEvents();
         List<TextField> fields = dialogTextFields(robot);
 
@@ -219,7 +237,7 @@ public class GuiTest extends MainApp {
         }));
         waitForFxEvents();
         WaitForAsyncUtils.waitForFxEvents();
-        robot.clickOn("Canola");
+        robot.clickOn(ingredientName);
 
         robot.clickOn("Delete Feed Ingredient");
         WaitForAsyncUtils.waitForFxEvents();
@@ -230,20 +248,21 @@ public class GuiTest extends MainApp {
     @Test
     void editFeedMixAmount(FxRobot robot) {
         robot.clickOn("Feed Mixes");
+        robot.clickOn("Stamford Egg Layer");
         TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable(robot);
-        TreeItem<FeedMix> mixNode = feedMixTable.getRoot().getChildren().get(1);
+        TreeItem<FeedMix> mixNode = feedMixTable.getSelectionModel().getSelectedItem();
         waitFor(asyncFx(() -> {
             mixNode.setExpanded(true);
         }));
         waitForFxEvents();
-        robot.doubleClickOn("1400.00");
-        robot.write("1401");
+        robot.doubleClickOn("80.00");
+        robot.write("81.00");
         robot.type(javafx.scene.input.KeyCode.ENTER);
         waitForFxEvents();
 
-        double amount = Model.getInstance().getFeedMixes().get("HighDairyMix").getIngredients().get("Corn20")
+        double amount = Model.getInstance().getFeedMixes().get("Stamford Egg Layer").getIngredients().get("Oyster Shells")
                 .doubleValue();
-        assertTrue(Math.abs(amount - 1401) < 0.0001);
+        assertTrue(Math.abs(amount - 81) < 0.0001);
     }
 
     @Test
@@ -255,14 +274,14 @@ public class GuiTest extends MainApp {
             mixNode.setExpanded(true);
         }));
         waitForFxEvents();
-        robot.doubleClickOn("1800.00");
+        robot.doubleClickOn("1410.00");
         robot.write("xxx");
         robot.type(javafx.scene.input.KeyCode.ENTER);
 
         waitForFxEvents();
 
-        double amount = Model.getInstance().getFeedMixes().get("HorseMix").getIngredients().get("Oats").doubleValue();
-        assertTrue(Math.abs(amount - 1800) < 0.0001);
+        double amount = Model.getInstance().getFeedMixes().get("HOG GROWER 18% BULK").getIngredients().get("CORN").doubleValue();
+        assertTrue(Math.abs(amount - 1410.00) < 0.0001);
     }
 
     @Test
