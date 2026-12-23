@@ -47,7 +47,7 @@ public class GuiTest extends MainApp {
     }
 
     @Test
-    void forceErrorDisplay(FxRobot robot) {
+    void forceErrorDisplayOnNullPointerException(FxRobot robot) {
         robot.clickOn("Feed Mixes");
         Method method = Util.reflectiveGetMethod(controller, "onDeleteFeedMix");        
         Platform.runLater(() -> {
@@ -364,6 +364,7 @@ public class GuiTest extends MainApp {
         robot.clickOn("OK");
 
         WaitForAsyncUtils.waitForFxEvents();
+        robot.clickOn("Cancel");
 
         assertEquals(before, feedMixTable.getRoot().getChildren().size());
     }
@@ -382,6 +383,7 @@ public class GuiTest extends MainApp {
         int before = mixNode.getChildren().size();
 
         robot.clickOn("Add Feed Ingredient");
+        waitForFxEvents();
         ComboBox<?> ingredientCombo = robot.lookup(".dialog-pane .combo-box").queryComboBox();
         waitFor(asyncFx(() -> ingredientCombo.getSelectionModel().selectFirst()));
         waitForFxEvents();
@@ -392,6 +394,7 @@ public class GuiTest extends MainApp {
         robot.clickOn("OK");
 
         WaitForAsyncUtils.waitForFxEvents();
+        robot.clickOn("Cancel");
 
         assertEquals(before, mixNode.getChildren().size());
     }

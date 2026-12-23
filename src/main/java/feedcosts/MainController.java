@@ -4,7 +4,6 @@ import static feedcosts.Alerts.showFeedIngredientInputError;
 import static feedcosts.Alerts.showFeedMixInputError;
 import static feedcosts.Alerts.showInputError;
 
-import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.Map;
@@ -359,20 +358,23 @@ public class MainController implements Initializable {
         GridPane.setHgrow(feedMixNameField, Priority.ALWAYS);
         dialog.getDialogPane().setContent(grid);
 
+        Node okButton = dialog.getDialogPane().lookupButton(ButtonType.OK);
+        okButton.addEventFilter(ActionEvent.ACTION, event -> {
+            String feedMixName = feedMixNameField.getText().trim();
+            if (feedMixName.isEmpty()) {
+                showFeedMixInputError("Feed mix name is required.");
+                event.consume();
+            } else if (model.containsFeedMix(feedMixName)) {
+                showFeedMixInputError("Feed mix name already exists.");
+                event.consume();
+            }
+        });
+
         dialog.setResultConverter(buttonType -> {
             if (buttonType != ButtonType.OK) {
                 return null;
             }
-            String feedMixName = feedMixNameField.getText().trim();
-            if (feedMixName.isEmpty()) {
-                showFeedMixInputError("Feed mix name is required.");
-                return null;
-            }
-            if (model.containsFeedMix(feedMixName)) {
-                showFeedMixInputError("Feed mix name already exists.");
-                return null;
-            }
-            return new FeedMix(feedMixName, Map.of());
+            return new FeedMix(feedMixNameField.getText().trim(), Map.of());
         });
         Platform.runLater(feedMixNameField::requestFocus);
         dialog.showAndWait().ifPresent(feedMix -> {
@@ -415,28 +417,36 @@ public class MainController implements Initializable {
         GridPane.setHgrow(amountField, Priority.ALWAYS);
         dialog.getDialogPane().setContent(grid);
 
+        Node okButton = dialog.getDialogPane().lookupButton(ButtonType.OK);
+        okButton.addEventFilter(ActionEvent.ACTION, event -> {
+            String amountText = amountField.getText().trim();
+            if (amountText.isEmpty()) {
+                showFeedIngredientInputError("Amount is required.");
+                event.consume();
+                return;
+            }
+            try {
+                double amount = Double.parseDouble(amountText);
+                if (!Double.isFinite(amount)) {
+                    showFeedIngredientInputError("Amount must be a valid number.");
+                    event.consume();
+                } else if (amount <= 0.0) {
+                    showFeedIngredientInputError("Amount must be greater than zero.");
+                    event.consume();
+                }
+            } catch (NumberFormatException ex) {
+                showFeedIngredientInputError("Amount must be a valid number.");
+                event.consume();
+            }
+        });
+
         dialog.setResultConverter(buttonType -> {
             if (buttonType != ButtonType.OK) {
                 return null;
             }
             Ingredient ingredient = ingredientSelector.getValue();
- 
-            String amountText = amountField.getText().trim();
-            if (amountText.isEmpty()) {
-                showFeedIngredientInputError("Amount is required.");
-                return null;
-            }
-            try {
-                double amount = Double.parseDouble(amountText);
-                if (amount <= 0.0) {
-                    showFeedIngredientInputError("Amount must be greater than zero.");
-                    return null;
-                }
-                return new FeedMixComponent(selectedFeedMix.feedMixName, ingredient.name(), ingredient.description(),  amount);
-            } catch (NumberFormatException ex) {
-                showFeedIngredientInputError("Amount must be a valid number.");
-                return null;
-            }
+            double amount = Double.parseDouble(amountField.getText().trim());
+            return new FeedMixComponent(selectedFeedMix.feedMixName, ingredient.name(), ingredient.description(), amount);
         });
         Platform.runLater(ingredientSelector::requestFocus);
         dialog.showAndWait().ifPresent(input -> {
