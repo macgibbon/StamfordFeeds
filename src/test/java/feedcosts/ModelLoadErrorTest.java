@@ -1,9 +1,11 @@
 package feedcosts;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,5 +32,21 @@ class ModelLoadErrorTest {
        List<Path> badPaths = new ArrayList<>();
        Util.reflectiveSet(badPaths, defaultsLoader, "defaultPaths");
        defaultsLoader.loadDefaults();
+   }
+   
+   
+   @Test
+   void testModelBadSave() throws IOException {         
+       Model model = Model.getInstance();
+       File testDir = new File("C:/Test/Stamford/nothere<>>");
+       try {
+           Util.reflectiveGetMethod(model, "saveToFile").invoke(model, testDir);
+       } catch (InvocationTargetException e) {
+           assertTrue(e.getTargetException().getMessage().contains("Error saving model to file"));
+       }
+       catch (IllegalAccessException e) {
+           fail("IllegalAccessException: " + e.getMessage());
+       }
+      
    }
 }

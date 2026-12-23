@@ -4,7 +4,6 @@ import static feedcosts.Alerts.showFeedIngredientInputError;
 import static feedcosts.Alerts.showFeedMixInputError;
 import static feedcosts.Alerts.showInputError;
 
-import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.Map;
@@ -303,7 +302,7 @@ public class MainController implements Initializable {
             String description = descriptionField.getText().trim();
             String priceText = pricePerTonField.getText().trim();
 
-            if (ingredientName.isEmpty() || description.isEmpty() || priceText.isEmpty()) {
+            if (ingredientName.isEmpty() | description.isEmpty() | priceText.isEmpty()) {
                 showInputError("All fields are required.");
                 event.consume();
                 return;
@@ -364,20 +363,23 @@ public class MainController implements Initializable {
         GridPane.setHgrow(feedMixNameField, Priority.ALWAYS);
         dialog.getDialogPane().setContent(grid);
 
+        Node okButton = dialog.getDialogPane().lookupButton(ButtonType.OK);
+        okButton.addEventFilter(ActionEvent.ACTION, event -> {
+            String feedMixName = feedMixNameField.getText().trim();
+            if (feedMixName.isEmpty()) {
+                showFeedMixInputError("Feed mix name is required.");
+                event.consume();
+            } else if (model.containsFeedMix(feedMixName)) {
+                showFeedMixInputError("Feed mix name already exists.");
+                event.consume();
+            }
+        });
+
         dialog.setResultConverter(buttonType -> {
             if (buttonType != ButtonType.OK) {
                 return null;
             }
-            String feedMixName = feedMixNameField.getText().trim();
-            if (feedMixName.isEmpty()) {
-                showFeedMixInputError("Feed mix name is required.");
-                return null;
-            }
-            if (model.containsFeedMix(feedMixName)) {
-                showFeedMixInputError("Feed mix name already exists.");
-                return null;
-            }
-            return new FeedMix(feedMixName, Map.of());
+            return new FeedMix(feedMixNameField.getText().trim(), Map.of());
         });
         Platform.runLater(feedMixNameField::requestFocus);
         dialog.showAndWait().ifPresent(feedMix -> {
@@ -420,28 +422,33 @@ public class MainController implements Initializable {
         GridPane.setHgrow(amountField, Priority.ALWAYS);
         dialog.getDialogPane().setContent(grid);
 
-        dialog.setResultConverter(buttonType -> {
-            if (buttonType != ButtonType.OK) {
-                return null;
-            }
-            Ingredient ingredient = ingredientSelector.getValue();
- 
+        Node okButton = dialog.getDialogPane().lookupButton(ButtonType.OK);
+        okButton.addEventFilter(ActionEvent.ACTION, event -> {
             String amountText = amountField.getText().trim();
             if (amountText.isEmpty()) {
                 showFeedIngredientInputError("Amount is required.");
-                return null;
+                event.consume();
+                return;
             }
             try {
                 double amount = Double.parseDouble(amountText);
                 if (amount <= 0.0) {
                     showFeedIngredientInputError("Amount must be greater than zero.");
-                    return null;
+                    event.consume();
                 }
-                return new FeedMixComponent(selectedFeedMix.feedMixName, ingredient.name(), ingredient.description(),  amount);
             } catch (NumberFormatException ex) {
                 showFeedIngredientInputError("Amount must be a valid number.");
+                event.consume();
+            }
+        });
+
+        dialog.setResultConverter(buttonType -> {
+            if (buttonType != ButtonType.OK) {
                 return null;
             }
+            Ingredient ingredient = ingredientSelector.getValue();
+            double amount = Double.parseDouble(amountField.getText().trim());
+            return new FeedMixComponent(selectedFeedMix.feedMixName, ingredient.name(), ingredient.description(), amount);
         });
         Platform.runLater(ingredientSelector::requestFocus);
         dialog.showAndWait().ifPresent(input -> {
@@ -461,12 +468,8 @@ public class MainController implements Initializable {
     }
 
     @FXML
-    public void onSaveCosts() {
-        try {
-            model.save();
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to save costs", e);
-        }  
+    public void onSaveCosts() {    
+            model.save(); 
     }
 
     private StringConverter<Double> stringToAmountConverter() {
@@ -489,31 +492,23 @@ public class MainController implements Initializable {
 
     private static void applyDialogStyles(Dialog<?> dialog) {
         URL cssUrl = MainController.class.getResource("/feedcosts/styles.css");
-        if (cssUrl != null) {
-            dialog.getDialogPane().getStylesheets().add(cssUrl.toExternalForm());
-        }
+        dialog.getDialogPane().getStylesheets().add(cssUrl.toExternalForm());
     }
 
     private void selectAndExpandFeedMix(String feedMixName) {
         TreeItem<MyTreeNode> root = feedmixtable.getRoot();
-        if (root == null) {
-            return;
-        }
         root.getChildren().stream()
             .filter(treeItem -> treeItem.getValue() instanceof FeedMix)
-            .filter(treeItem -> ((FeedMix) treeItem.getValue()).feedMixName.equals(feedMixName))
-            .findFirst()
+            .filter(treeItem -> ((FeedMix) treeItem.getValue()).feedMixName.equals(feedMixName)).findFirst()
             .ifPresent(treeItem -> {
-                treeItem.setExpanded(true);
-                int row = feedmixtable.getRow(treeItem);
-                if (row >= 0) {
+                    treeItem.setExpanded(true);
+                    int row = feedmixtable.getRow(treeItem);
+
                     feedmixtable.getSelectionModel().clearSelection();
                     feedmixtable.getSelectionModel().select(row);
                     feedmixtable.scrollTo(row);
-                }
             });
     }
-
 
     private static double estimatedDoubleHeaderWidth(String headerText) {        
         Text textNode = new Text(headerText); 

@@ -2,6 +2,7 @@ package feedcosts;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
+import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -23,7 +24,7 @@ import javafx.scene.control.TreeItem;
 public class Model {    
  
     private static final Path APP_DATA_DIR = Path.of(System.getProperty("user.home"), ".feedcosts");
-    private static final Path FEED_COSTS_FILE = APP_DATA_DIR.resolve("feedcost.json");
+    private static Path FEED_COSTS_FILE = APP_DATA_DIR.resolve("feedcost.json");
 
     private static final Gson GSON = new GsonBuilder().setFormattingStyle(FormattingStyle.PRETTY).create();
     private static Model instance = new Model();
@@ -77,16 +78,25 @@ public class Model {
         isDirty.set(true);
     }
 
-    public void save() throws IOException {
-        JsonWriter writer = new JsonWriter(new BufferedWriter(new FileWriter(FEED_COSTS_FILE.toFile())));
-        writer.setIndent("  "); // Set indentation for pretty printing
-        writer.setFormattingStyle(FormattingStyle.PRETTY); // Set formatting style to pretty
+    public void save() {
+        saveToFile(FEED_COSTS_FILE.toFile());
+    }
+
+    private void saveToFile(File file) {
+        JsonWriter writer;
         try {
-              GSON.toJson(this, this.getClass(), writer);
-        } finally {
-            writer.close();
+            writer = new JsonWriter(new BufferedWriter(new FileWriter(file)));
+            writer.setIndent("  "); // Set indentation for pretty printing
+            writer.setFormattingStyle(FormattingStyle.PRETTY); // Set formatting style to pretty
+            try {
+                GSON.toJson(this, this.getClass(), writer);
+            } finally {
+                writer.close();
+            }
+            isDirty.set(false);
+        } catch (IOException e) {
+          throw new RuntimeException("Error saving model to file: " + FEED_COSTS_FILE, e);
         }
-        isDirty.set(false);
     }
 
     public void setFeedMixes(TreeMap<String, FeedMix> feedMixes) {

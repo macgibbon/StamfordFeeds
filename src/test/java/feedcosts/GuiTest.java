@@ -5,10 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.testfx.util.WaitForAsyncUtils.asyncFx;
 import static org.testfx.util.WaitForAsyncUtils.waitFor;
 import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -30,23 +32,24 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeTableView;
 import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
 
 @ExtendWith(ApplicationExtension.class)
 public class GuiTest extends MainApp {
 
     Model model;
+   Stage stage;
 
     @Start
     public void onStart(Stage primaryStage) throws Exception {
         super.start(primaryStage);
-
+        this.stage = primaryStage;
     }
 
     @Test
-    void forceErrorDisplay(FxRobot robot) {
+    void forceErrorDisplayOnNullPointerException(FxRobot robot) {
         robot.clickOn("Feed Mixes");
-        Method method = Util.reflectiveGetMethod(controller, "onDeleteFeedMix");
-        
+        Method method = Util.reflectiveGetMethod(controller, "onDeleteFeedMix");        
         Platform.runLater(() -> {
             try {
                 method.invoke(controller);
@@ -54,7 +57,6 @@ public class GuiTest extends MainApp {
                 throw new RuntimeException(e);
             }
         });
-
         Util.delay(1);
         WaitForAsyncUtils.waitForFxEvents();
         robot.clickOn("OK");
@@ -62,41 +64,31 @@ public class GuiTest extends MainApp {
     }
 
     @Test
-    void addIngredientAddsRowAndModelEntry(FxRobot robot) {
+    void addAndDeleteIngredient(FxRobot robot) {
         TableView<Ingredient> ingredientsTable = robot.lookup("#ingredientstable").queryTableView();
         int before = ingredientsTable.getItems().size();
-
         robot.clickOn("Add Ingredient");
-
         List<TextField> fields = dialogTextFields(robot);
         robot.clickOn(fields.get(0)).write("Barley");
         robot.clickOn(fields.get(1)).write("Barley Meal");
         robot.clickOn(fields.get(2)).write("275");
         robot.clickOn("OK");
         WaitForAsyncUtils.waitForFxEvents();
-
         Button saveButton = robot.lookup("#btnsave1").queryButton();
         assertFalse(saveButton.isDisabled());
-
         assertEquals(before + 1, ingredientsTable.getItems().size());
         assertNotNull(Model.getInstance().getIngredient("Barley"));
 
         // ingredientsTable = lookup("#ingredientstable").queryTableView();
         before = ingredientsTable.getItems().size();
-        Ingredient firstIngredient = ingredientsTable.getItems().get(0);
 
         robot.clickOn("Barley");
         robot.clickOn("Delete Ingredient");
-
         WaitForAsyncUtils.waitForFxEvents();
-
         robot.clickOn(saveButton);
         WaitForAsyncUtils.waitForFxEvents();
-
         assertTrue(saveButton.isDisabled());
-
         assertEquals(before - 1, ingredientsTable.getItems().size());
-
     }
 
     @Test
@@ -184,6 +176,12 @@ public class GuiTest extends MainApp {
         robot.clickOn("OK");
         WaitForAsyncUtils.waitForFxEvents();
         robot.clickOn("OK");
+        List<TextField> fields = dialogTextFields(robot);
+
+        robot.clickOn(fields.get(0)).write("100");
+
+        robot.clickOn("OK");
+
 
     }
 
@@ -366,6 +364,7 @@ public class GuiTest extends MainApp {
         robot.clickOn("OK");
 
         WaitForAsyncUtils.waitForFxEvents();
+        robot.clickOn("Cancel");
 
         assertEquals(before, feedMixTable.getRoot().getChildren().size());
     }
@@ -384,6 +383,7 @@ public class GuiTest extends MainApp {
         int before = mixNode.getChildren().size();
 
         robot.clickOn("Add Feed Ingredient");
+        waitForFxEvents();
         ComboBox<?> ingredientCombo = robot.lookup(".dialog-pane .combo-box").queryComboBox();
         waitFor(asyncFx(() -> ingredientCombo.getSelectionModel().selectFirst()));
         waitForFxEvents();
@@ -394,6 +394,7 @@ public class GuiTest extends MainApp {
         robot.clickOn("OK");
 
         WaitForAsyncUtils.waitForFxEvents();
+        robot.clickOn("Cancel");
 
         assertEquals(before, mixNode.getChildren().size());
     }
@@ -438,6 +439,20 @@ public class GuiTest extends MainApp {
     void testConstructors(FxRobot robot) {
         Alerts alerts = new Alerts();
         assertNotNull(alerts);
+    }
+    
+    @Test
+    void testExpandFeedMixIfNoSelection(FxRobot robot) {
+        try {
+            Util.reflectiveGetMethod(controller, "selectAndExpandFeedMix").invoke(controller, "sawdust");
+        } catch (IllegalAccessException e) {
+           fail("IllegalAccessException: " + e.getMessage());
+        } catch (InvocationTargetException e) {
+           fail("InvocationTargetException: " + e.getMessage());
+        }
+        Platform.runLater(() -> {
+            stage.fireEvent(new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST));
+        });
     }
     
     void testBadLoadModel(FxRobot robot) {
