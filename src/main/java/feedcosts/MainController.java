@@ -427,10 +427,7 @@ public class MainController implements Initializable {
             }
             try {
                 double amount = Double.parseDouble(amountText);
-                if (!Double.isFinite(amount)) {
-                    showFeedIngredientInputError("Amount must be a valid number.");
-                    event.consume();
-                } else if (amount <= 0.0) {
+                if (amount <= 0.0) {
                     showFeedIngredientInputError("Amount must be greater than zero.");
                     event.consume();
                 }
