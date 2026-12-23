@@ -169,5 +169,10 @@ public class Model {
         refreshFeedMixes();
         isDirty.set(true);
     }
+    
+    public boolean isIngredientUsed(String ingredientName) {
+        return feedMixes.values().stream()
+                .anyMatch(feedMix -> feedMix.getIngredients().containsKey(ingredientName));
+    }
 
 }

@@ -335,6 +335,11 @@ public class MainController implements Initializable {
     @FXML
     private void onDeleteIngredient() {
         Ingredient selectedIngredient = ingredientstable.getSelectionModel().getSelectedItem();
+        String ingredientName = selectedIngredient.name();
+        if (model.isIngredientUsed(ingredientName)) {
+            showInputError("Cannot delete ingredient. It is used in one or more feed mixes.");
+            return;
+        }
         model.removeIngredient(selectedIngredient.name());
         initializeFeedMixTreeTable();
     }
