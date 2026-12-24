@@ -14,6 +14,7 @@ import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
+import static feedcosts.ErrorCatcher.show;
 
 public class MainApp extends Application {
     //Todo: Add pig sample feed mix.
@@ -22,7 +23,7 @@ public class MainApp extends Application {
     private static Stage currentStage;
     protected MainController controller;
     private DefaultsLoader defaultsLoader;
-    private ErrorCatcher errorCatcher;
+
     public static SimpleStringProperty version = new SimpleStringProperty("Development IDE");
 
     @Override
@@ -32,7 +33,7 @@ public class MainApp extends Application {
         File appDir = new File(userHome, ".feedcosts");
         appDir.mkdirs();
         try {
-            errorCatcher = new ErrorCatcher(appDir);
+            Thread.setDefaultUncaughtExceptionHandler((Thread t, Throwable e) ->  show(Thread.currentThread(), e));
             defaultsLoader = new DefaultsLoader(appDir);
             defaultsLoader.loadDefaults();
 
@@ -57,12 +58,9 @@ public class MainApp extends Application {
             scene.getStylesheets().add(getClass().getResource("/feedcosts/styles.css").toExternalForm());
             primaryStage.setScene(scene);
             primaryStage.show();
-        } catch (Throwable t) {
-            File file = new File(userHome + "/.barcoder/StartupCrash.log");
-            file.getParentFile().mkdirs();
-            try (PrintStream fos = new PrintStream(file)) {
-                t.printStackTrace(fos);
-            }
+        } catch (Throwable t1) {
+            ErrorCatcher.show(Thread.currentThread(), t1);
+            Platform.exit();
         }
     }
 

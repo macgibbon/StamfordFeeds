@@ -139,17 +139,19 @@ public class Model {
 		this.ingredients.remove(ingredient);
 		this.ingredientList.setAll(ingredients.values());
 		refreshFeedMixes();
-		 isDirty.set(true);
+		isDirty.set(true);
 	}
-
 
 	public String getDescription(String ingredientName) {
-		return ingredients.get(ingredientName).description();
+		return getIngredient(ingredientName).description();
 	}
-
 	
 	public Ingredient getIngredient(String string) {
-		return ingredients.get(string);
+		Ingredient ingredient = ingredients.get(string);
+		if (ingredient == null) {
+            throw new RuntimeException("Ingredient not found: " + string);
+        }
+		return ingredient;
 	}
 
 	public boolean containsFeedMix(String feedMixName) {

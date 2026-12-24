@@ -144,7 +144,7 @@ public class GuiTest extends MainApp {
     void addAndDeletedFeedMix(FxRobot robot) {
         TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable(robot);
         int before = feedMixTable.getRoot().getChildren().size();
-        robot.clickOn("HighDairyMix");
+
         robot.clickOn("Add Feed Mix");
 
         List<TextField> fields = dialogTextFields(robot);
@@ -375,10 +375,11 @@ public class GuiTest extends MainApp {
     void addFeedMixWithDuplicateNameDoesNotAddRow(FxRobot robot) {
         TreeTableView<FeedMix> feedMixTable = selectFeedMixTabAndGetTable(robot);
         int before = feedMixTable.getRoot().getChildren().size();
+        String firstMixName = feedMixTable.getRoot().getChildren().get(0).getValue().getFeedMixName();
 
         robot.clickOn("Add Feed Mix");
         List<TextField> fields = dialogTextFields(robot);
-        robot.clickOn(fields.get(0)).write("HighDairyMix");
+        robot.clickOn(fields.get(0)).write(firstMixName);
         robot.clickOn("OK");
         robot.clickOn("OK");
 
@@ -437,11 +438,11 @@ public class GuiTest extends MainApp {
     void testErrorDisplayGetCause(FxRobot robot) {
         IllegalArgumentException initialException = new IllegalArgumentException("Deliberate Test Error");
         Throwable error = new RuntimeException("Top level error", initialException);
-        Throwable cause = ErrorDisplay.getCause(error);
+        Throwable cause = ErrorCatcher.getCause(error);
         assertTrue(cause instanceof IllegalArgumentException);
         assertEquals("Deliberate Test Error", cause.getMessage());
 
-        Throwable cause2 = ErrorDisplay.getCause(initialException);
+        Throwable cause2 = ErrorCatcher.getCause(initialException);
         assertTrue(cause2 instanceof IllegalArgumentException);
         assertEquals("Deliberate Test Error", cause2.getMessage());
     }
