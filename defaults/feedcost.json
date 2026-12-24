@@ -21,15 +21,6 @@
         "SWING VIT": 2.0
       }
     },
-    "HighDairyMix": {
-      "feedMixName": "HighDairyMix",
-      "ingredients": {
-        "Corn20": 1300.0,
-        "CornP60": 200.0,
-        "Oats": 200.0,
-        "SOY48": 300.0
-      }
-    },
     "MidDairyMix": {
       "feedMixName": "MidDairyMix",
       "ingredients": {

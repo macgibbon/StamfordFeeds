@@ -63,8 +63,6 @@ public class MainApp extends Application {
             try (PrintStream fos = new PrintStream(file)) {
                 t.printStackTrace(fos);
             }
-                } finally {
-            errorCatcher.close();
         }
     }
 
