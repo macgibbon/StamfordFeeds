@@ -28,6 +28,7 @@
 							  <Button mnemonicParsing="false" onAction="#onAddIngredient" text="Add Ingredient" />
 							  <Button fx:id="btndeleteingredient" mnemonicParsing="false" onAction="#onDeleteIngredient" text="Delete Ingredient" />
 							  <Button fx:id="btnsave1" mnemonicParsing="false" onAction="#onSaveCosts" text="Save" />
+							  <Button fx:id="btnprint" mnemonicParsing="false" onAction="#onPrint" text="Print" />
                            </children>
                         </HBox>
                      </top>

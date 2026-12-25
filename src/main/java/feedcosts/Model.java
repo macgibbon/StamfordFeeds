@@ -7,7 +7,6 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.Map;
 import java.util.TreeMap;
 
 import com.google.gson.FormattingStyle;
@@ -23,7 +22,7 @@ import javafx.scene.control.TreeItem;
 
 public class Model {    
  
-    private static final Path APP_DATA_DIR = Path.of(System.getProperty("user.home"), ".feedcosts");
+    public static final Path APP_DATA_DIR = Path.of(System.getProperty("user.home"), ".feedcosts");
     private static Path FEED_COSTS_FILE = APP_DATA_DIR.resolve("feedcost.json");
 
     private static final Gson GSON = new GsonBuilder().setFormattingStyle(FormattingStyle.PRETTY).create();

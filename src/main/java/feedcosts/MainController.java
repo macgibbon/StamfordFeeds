@@ -4,10 +4,19 @@ import static feedcosts.Alerts.showFeedIngredientInputError;
 import static feedcosts.Alerts.showFeedMixInputError;
 import static feedcosts.Alerts.showInputError;
 
+import java.awt.print.PrinterAbortException;
+import java.awt.print.PrinterException;
+import java.awt.print.PrinterJob;
+import java.io.File;
+import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
+
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.printing.PDFPageable;
 
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
@@ -20,6 +29,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
@@ -470,6 +480,34 @@ public class MainController implements Initializable {
     @FXML
     public void onSaveCosts() {    
             model.save(); 
+    }
+
+    @FXML
+    private void onPrint() {
+        File outFile = new File(Model.APP_DATA_DIR.toFile(), "FeedSheet.pdf");
+
+        try {
+            new FeedSheet().write(outFile, ingredientstable, feedmixtable);
+            printPdf(outFile, PrinterJob.getPrinterJob());
+        } catch (Exception e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.initOwner(ingredientstable.getScene().getWindow());
+            alert.setTitle("Print Error");
+            alert.setHeaderText("Could not create or print feed sheet PDF");
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+        }
+    }
+
+    static void printPdf(File outFile, PrinterJob job) throws IOException, PrinterException {
+        try (PDDocument document = Loader.loadPDF(outFile)) {
+            job.setPageable(new PDFPageable(document));
+            try {
+                job.print();
+            } catch (PrinterAbortException e) {
+                // The print job was cancelled.
+            }
+        }
     }
 
     private StringConverter<Double> stringToAmountConverter() {
