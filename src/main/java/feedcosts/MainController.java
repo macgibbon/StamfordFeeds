@@ -30,7 +30,6 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
@@ -497,29 +496,18 @@ public class MainController implements Initializable {
 		File outFile = new File(reportDir, filename);
 
 		new FeedSheet().write(outFile, ingredientstable, feedmixtable);
-		// printPdf(outFile, PrinterJob.getPrinterJob());
-		// PDDocument document = Loader.loadPDF(outFile);
 
-		Task<Void> printTask = new Task<>() {
-			@Override
-			protected Void call() throws Exception {
-				// For PDFBox 2.x, use PDDocument.load(pdfFile) instead
-				try (PDDocument document = Loader.loadPDF(outFile)) {
-					PrinterJob job = PrinterJob.getPrinterJob();
-					job.setPageable(new PDFPageable(document));
+		// For PDFBox 2.x, use PDDocument.load(pdfFile) instead
+		try (PDDocument document = Loader.loadPDF(outFile)) {
+			PrinterJob job = PrinterJob.getPrinterJob();
+			job.setPageable(new PDFPageable(document));
 
-					if (job.printDialog()) {
-						job.print();
-					}
-				}
-				return null;
+			if (job.printDialog()) {
+				job.print();
 			}
-		};
-
-		printTask.setOnFailed(e -> printTask.getException().printStackTrace());
-		new Thread(printTask, "pdf-print-thread").start();
-
+		}
 	}
+
     
 
     private StringConverter<Double> stringToAmountConverter() {
