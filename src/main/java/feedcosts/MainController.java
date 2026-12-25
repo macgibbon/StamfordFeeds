@@ -492,7 +492,9 @@ public class MainController implements Initializable {
 	private void onPrint() throws Exception {
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
 		String filename = String.format("MixSheet%s.pdf", formatter.format(LocalDateTime.now()));
-		File outFile = new File(Model.APP_DATA_DIR.toFile(), filename);
+		File reportDir = new File(Model.APP_DATA_DIR.toFile(), "reports");
+		reportDir.mkdirs();
+		File outFile = new File(reportDir, filename);
 
 		new FeedSheet().write(outFile, ingredientstable, feedmixtable);
 		// printPdf(outFile, PrinterJob.getPrinterJob());

@@ -105,7 +105,7 @@ public class FeedSheet {
                     for (TreeItem<MyTreeNode> mix : root.getChildren()) {
                         PdfPTable detailTable = new PdfPTable(detailWidths);
                         detailTable.setWidthPercentage(100.0f);
-                        detailTable.setSpacingBefore(10.0f);
+                        detailTable.setSpacingBefore(20.0f);
                         detailTable.setKeepTogether(true);
                         for (TreeTableColumn<MyTreeNode, ?> column : columns) {
                             detailTable.addCell(new PdfPCell(new Phrase(column.getText(),

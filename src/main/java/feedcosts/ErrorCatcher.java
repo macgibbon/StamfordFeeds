@@ -22,7 +22,7 @@ import javafx.scene.layout.VBox;
 public class ErrorCatcher {
 
     private static final Logger logger = Logger.getLogger(MainApp.class.getName());
-    private static final File logDir = new File(System.getProperty("user.home"), ".feedcosts");
+    private static final File logDir = new File(System.getProperty("user.home"), ".feedcosts/logs");
 
     @FunctionalInterface
     interface FileHandlerFactory {
@@ -36,6 +36,7 @@ public class ErrorCatcher {
     static boolean configureLogger(Logger targetLogger, File directory, LocalDateTime now, FileHandlerFactory fileHandlerFactory) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
         try {
+            directory.mkdirs();
             String logPath = directory.getAbsolutePath();
             String logFile = logPath + "/" + formatter.format(now) + ".log";
             FileHandler fileHandler = fileHandlerFactory.create(logFile, 1000000, 1, true);
