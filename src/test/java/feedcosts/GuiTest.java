@@ -60,7 +60,6 @@ public class GuiTest extends MainApp {
         Util.delay(1);
         WaitForAsyncUtils.waitForFxEvents();
         robot.clickOn("OK");
-        Util.delay(2);
     }
 
     @Test
@@ -91,6 +90,7 @@ public class GuiTest extends MainApp {
         assertEquals(before - 1, ingredientsTable.getItems().size());
     }
     
+    @Test
     void deleteIngredientAlreadyUsed(FxRobot robot) {
         TableView<Ingredient> ingredientsTable = robot.lookup("#ingredientstable").queryTableView();
         int before = ingredientsTable.getItems().size();
@@ -458,7 +458,15 @@ public class GuiTest extends MainApp {
     @Test
     void testConstructors(FxRobot robot) {
         Alerts alerts = new Alerts();
-        assertNotNull(alerts);
+        assertNotNull(alerts);        
+        Model model = Model.getInstance();
+        Exception e = null;
+        try {
+           model.getIngredient("notThere");
+        } catch (Exception ex) {
+           e = ex;
+        }
+        assertTrue(e.getMessage().contains("Ingredient not found"));
     }
     
     @Test
@@ -474,6 +482,8 @@ public class GuiTest extends MainApp {
             stage.fireEvent(new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST));
         });
     }
+    
+    
     
     void testBadLoadModel(FxRobot robot) {
         Alerts alerts = new Alerts();

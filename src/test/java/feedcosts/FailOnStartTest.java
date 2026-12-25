@@ -1,14 +1,13 @@
 
 package feedcosts;
 
-
 import java.io.File;
+import java.io.IOException;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.Start;
-import org.testfx.framework.junit5.Stop;
 
 import javafx.stage.Stage;
 
@@ -19,29 +18,25 @@ public class FailOnStartTest extends MainApp {
     File testFolder;
 
     @Start
-    public void onStart(Stage primaryStage) throws Exception {  
-    	MainApp.version = null;    	
-        super.start(primaryStage);		
-    }
-
-    @Stop
-    void onStop() throws Exception {
-        delay(4);
-        super.stop();
+    public void onStart(Stage primaryStage) throws Exception {
+        super.start(primaryStage);
     }
 
     private void delay(int secs) {
-		try {
-			Thread.sleep(1000*secs);
-		} catch (InterruptedException e) {
-			e.printStackTrace();
-		}		
-	}
+        try {
+            Thread.sleep(1000 * secs);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
 
     @Test
     public void testfailOnstart() {
-		delay(4);
+        delay(4);
     }
 
-
+    @Override
+    protected void loadDefaults(File appDir) throws IOException {
+        throw new IOException("FailOnStartTest: loadDefaults() failed");
+    }
 }

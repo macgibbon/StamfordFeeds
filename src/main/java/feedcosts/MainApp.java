@@ -1,8 +1,10 @@
 package feedcosts;
 
+import static feedcosts.ErrorCatcher.show;
+
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.io.PrintStream;
+import java.io.IOException;
 import java.net.URL;
 
 import javafx.application.Application;
@@ -14,11 +16,8 @@ import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
-import static feedcosts.ErrorCatcher.show;
 
 public class MainApp extends Application {
-    //Todo: Add pig sample feed mix.
-    //Todo: add custum icon for the app.
 
     private static Stage currentStage;
     protected MainController controller;
@@ -34,8 +33,7 @@ public class MainApp extends Application {
         appDir.mkdirs();
         try {
             Thread.setDefaultUncaughtExceptionHandler((Thread t, Throwable e) ->  show(Thread.currentThread(), e));
-            defaultsLoader = new DefaultsLoader(appDir);
-            defaultsLoader.loadDefaults();
+            loadDefaults(appDir);
 
             version.set("Feed Coster " + System.getProperty("jpackage.app-version", "Development"));
             primaryStage.titleProperty().bind(version);
@@ -59,9 +57,14 @@ public class MainApp extends Application {
             primaryStage.setScene(scene);
             primaryStage.show();
         } catch (Throwable t1) {
-            ErrorCatcher.show(Thread.currentThread(), t1);
-            Platform.exit();
+            ErrorCatcher.log(t1);
+        //    Platform.exit();
         }
+    }
+
+    protected void loadDefaults(File appDir) throws IOException {
+        defaultsLoader = new DefaultsLoader(appDir);
+        defaultsLoader.loadDefaults();
     }
 
     public static void main(String[] args) {
