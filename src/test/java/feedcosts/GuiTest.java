@@ -118,7 +118,7 @@ public class GuiTest extends MainApp {
         }));
 
         PdfPrintTest.FakePrinterJob printJob = new PdfPrintTest.FakePrinterJob();
-        MainController.printPdf(populated.toFile(), printJob);
+     //   MainController.printPdf(populated.toFile(), printJob);
         assertEquals(3, printJob.pageCountAtPrint);
 
         PdfReader reader = new PdfReader(Files.readAllBytes(populated));

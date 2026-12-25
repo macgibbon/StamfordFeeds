@@ -480,8 +480,13 @@ public class MainController implements Initializable {
 
     @FXML
     public void onSaveCosts() {    
-            model.save(); 
+    	model.save(); 
     }
+    
+    @FXML
+	public void onBrowseData() throws IOException {
+		java.awt.Desktop.getDesktop().open(Model.APP_DATA_DIR.toFile());
+	}
 
 	@FXML
 	private void onPrint() throws Exception {
