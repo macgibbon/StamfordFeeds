@@ -4,12 +4,12 @@ import static feedcosts.Alerts.showFeedIngredientInputError;
 import static feedcosts.Alerts.showFeedMixInputError;
 import static feedcosts.Alerts.showInputError;
 
-import java.awt.print.PrinterAbortException;
-import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
@@ -24,6 +24,7 @@ import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.ObservableList;
+import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -482,33 +483,37 @@ public class MainController implements Initializable {
             model.save(); 
     }
 
-    @FXML
-    private void onPrint() {
-        File outFile = new File(Model.APP_DATA_DIR.toFile(), "FeedSheet.pdf");
+	@FXML
+	private void onPrint() throws Exception {
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+		String filename = String.format("MixSheet%s.pdf", formatter.format(LocalDateTime.now()));
+		File outFile = new File(Model.APP_DATA_DIR.toFile(), filename);
 
-        try {
-            new FeedSheet().write(outFile, ingredientstable, feedmixtable);
-            printPdf(outFile, PrinterJob.getPrinterJob());
-        } catch (Exception e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.initOwner(ingredientstable.getScene().getWindow());
-            alert.setTitle("Print Error");
-            alert.setHeaderText("Could not create or print feed sheet PDF");
-            alert.setContentText(e.getMessage());
-            alert.showAndWait();
-        }
-    }
+		new FeedSheet().write(outFile, ingredientstable, feedmixtable);
+		// printPdf(outFile, PrinterJob.getPrinterJob());
+		// PDDocument document = Loader.loadPDF(outFile);
 
-    static void printPdf(File outFile, PrinterJob job) throws IOException, PrinterException {
-        try (PDDocument document = Loader.loadPDF(outFile)) {
-            job.setPageable(new PDFPageable(document));
-            try {
-                job.print();
-            } catch (PrinterAbortException e) {
-                // The print job was cancelled.
-            }
-        }
-    }
+		Task<Void> printTask = new Task<>() {
+			@Override
+			protected Void call() throws Exception {
+				// For PDFBox 2.x, use PDDocument.load(pdfFile) instead
+				try (PDDocument document = Loader.loadPDF(outFile)) {
+					PrinterJob job = PrinterJob.getPrinterJob();
+					job.setPageable(new PDFPageable(document));
+
+					if (job.printDialog()) {
+						job.print();
+					}
+				}
+				return null;
+			}
+		};
+
+		printTask.setOnFailed(e -> printTask.getException().printStackTrace());
+		new Thread(printTask, "pdf-print-thread").start();
+
+	}
+    
 
     private StringConverter<Double> stringToAmountConverter() {
         return new StringConverter<>() {

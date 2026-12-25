@@ -61,6 +61,13 @@ public class GuiTest extends MainApp {
         TabPane tabPane = robot.lookup("#tabpane").query();
         assertEquals("Ingredients", tabPane.getSelectionModel().getSelectedItem().getText());
         assertEquals("Print", robot.lookup("#btnprint").queryButton().getText());
+        robot.clickOn("Feed Mixes");
+        Button feedMixPrint = robot.lookup("#btnprint2").queryButton();
+        assertEquals("Print", feedMixPrint.getText());
+        assertTrue(feedMixPrint.isVisible());
+        assertFalse(feedMixPrint.isDisabled());
+        assertNotNull(feedMixPrint.getOnAction());
+        robot.clickOn("Ingredients");
 
         Path populated = tempDir.resolve("ingredients.pdf");
         Path collapsed = tempDir.resolve("collapsed.pdf");

@@ -35,9 +35,25 @@ class PdfPrintTest {
 
         MainController.printPdf(pdf.toFile(), job);
 
+        assertTrue(job.dialogShown);
+        assertTrue(job.pageableSetAtDialog);
         assertTrue(job.printed);
         assertInstanceOf(PDFPageable.class, job.pageable);
         assertEquals(2, job.pageCountAtPrint);
+        Files.delete(pdf);
+        assertFalse(Files.exists(pdf));
+    }
+
+    @Test
+    void cancellingPrintDialogDoesNotPrint() throws Exception {
+        Path pdf = createPdf();
+        FakePrinterJob job = new FakePrinterJob();
+        job.dialogResult = false;
+
+        assertDoesNotThrow(() -> MainController.printPdf(pdf.toFile(), job));
+        assertTrue(job.dialogShown);
+        assertTrue(job.pageableSetAtDialog);
+        assertFalse(job.printed);
         Files.delete(pdf);
         assertFalse(Files.exists(pdf));
     }
@@ -78,6 +94,9 @@ class PdfPrintTest {
         int pageCountAtPrint;
         private boolean printed;
         private PrinterException failure;
+        private boolean dialogResult = true;
+        private boolean dialogShown;
+        private boolean pageableSetAtDialog;
 
         @Override public void setPageable(Pageable pageable) { this.pageable = pageable; }
         @Override public void print() throws PrinterException {
@@ -87,7 +106,11 @@ class PdfPrintTest {
         }
         @Override public void setPrintable(Printable printable) { }
         @Override public void setPrintable(Printable printable, PageFormat format) { }
-        @Override public boolean printDialog() { return false; }
+        @Override public boolean printDialog() {
+            dialogShown = true;
+            pageableSetAtDialog = pageable instanceof PDFPageable;
+            return dialogResult;
+        }
         @Override public PageFormat pageDialog(PageFormat format) { return format; }
         @Override public PageFormat defaultPage(PageFormat format) { return format; }
         @Override public PageFormat validatePage(PageFormat format) { return format; }

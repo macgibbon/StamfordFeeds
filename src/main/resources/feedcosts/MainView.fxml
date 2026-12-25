@@ -50,6 +50,7 @@
 							  <Button fx:id="btnaddfeedingredient" mnemonicParsing="false" onAction="#onAddFeedIngredient" text="Add Feed Ingredient" />
 							  <Button fx:id="btndeletefeedingredient" mnemonicParsing="false" onAction="#onDeleteFeedIngredient" text="Delete Feed Ingredient" />
 							  <Button fx:id="btnsave2" mnemonicParsing="false" onAction="#onSaveCosts" text="Save" />
+							  <Button fx:id="btnprint2" mnemonicParsing="false" onAction="#onPrint" text="Print" />
                            </children>
                         </HBox>
                      </top>
