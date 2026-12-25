@@ -10,4 +10,5 @@ module stamford {
 	requires transitive javafx.graphics;
 	requires transitive java.logging;
 	requires transitive java.prefs;
+	requires com.github.librepdf.openpdf;
 }
