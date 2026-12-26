@@ -56,17 +56,9 @@ import javafx.util.converter.DefaultStringConverter;
 public class MainController implements Initializable {
     private static final double POUNDS_PER_TON = 2000.0;
 
-    @FunctionalInterface
-    interface ReportPrinter {
-        void print(File file) throws Exception;
-    }
+
     
     private final Model model = Model.getInstance();
-    private ReportPrinter reportPrinter = MainController::printReport;
-
-    void setReportPrinter(ReportPrinter reportPrinter) {
-        this.reportPrinter = java.util.Objects.requireNonNull(reportPrinter);
-    }
 
     @FXML
     private TreeTableView<MyTreeNode> feedmixtable;
@@ -498,29 +490,22 @@ public class MainController implements Initializable {
 	}
 
 	@FXML
-	private void onPrint() throws Exception {
-		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
-		String filename = String.format("MixSheet%s.pdf", formatter.format(LocalDateTime.now()));
-		File reportDir = new File(Model.APP_DATA_DIR.toFile(), "reports");
-		reportDir.mkdirs();
-		File outFile = new File(reportDir, filename);
+    private void onPrint() throws Exception {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+        String filename = String.format("MixSheet%s.pdf", formatter.format(LocalDateTime.now()));
+        File reportDir = new File(Model.APP_DATA_DIR.toFile(), "reports");
+        reportDir.mkdirs();
+        File outFile = new File(reportDir, filename);
 
-		new FeedSheet().write(outFile, ingredientstable, feedmixtable);
-    reportPrinter.print(outFile);
-  }
-
-  private static void printReport(File file) throws Exception {
-    try (PDDocument document = Loader.loadPDF(file)) {
-			PrinterJob job = PrinterJob.getPrinterJob();
-			job.setPageable(new PDFPageable(document));
-
-			if (job.printDialog()) {
-				job.print();
-			}
-		}
-	}
-
-    
+        new FeedSheet().write(outFile, ingredientstable, feedmixtable);
+        try (PDDocument document = Loader.loadPDF(outFile)) {
+            PrinterJob job = PrinterJob.getPrinterJob();
+            job.setPageable(new PDFPageable(document));
+            if (job.printDialog()) {
+                job.print();
+            }
+        }
+    }   
 
     private StringConverter<Double> stringToAmountConverter() {
         return new StringConverter<>() {

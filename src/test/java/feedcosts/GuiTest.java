@@ -53,7 +53,7 @@ public class GuiTest extends MainApp {
     @Test
     void printReport(FxRobot robot) throws Exception {
         AtomicReference<File> printedReport = new AtomicReference<>();
-        waitFor(asyncFx(() -> controller.setReportPrinter(printedReport::set)));
+
         robot.clickOn("Feed Mixes");
         robot.clickOn("Print");
         waitForFxEvents();

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<launchConfiguration type="org.eclipse.jdt.launching.localJavaApplication">
+    <booleanAttribute key="org.eclipse.debug.core.ATTR_FORCE_SYSTEM_CONSOLE_ENCODING" value="false"/>
+    <listAttribute key="org.eclipse.debug.core.MAPPED_RESOURCE_PATHS">
+        <listEntry value="/StamfordFeeds/src/main/java/feedcosts/MainApp.java"/>
+    </listAttribute>
+    <listAttribute key="org.eclipse.debug.core.MAPPED_RESOURCE_TYPES">
+        <listEntry value="1"/>
+    </listAttribute>
+    <stringAttribute key="org.eclipse.debug.core.terminate.timestamp" value="1798302008525"/>
+    <booleanAttribute key="org.eclipse.jdt.launching.ATTR_ATTR_USE_ARGFILE" value="false"/>
+    <booleanAttribute key="org.eclipse.jdt.launching.ATTR_EXCLUDE_TEST_CODE" value="true"/>
+    <booleanAttribute key="org.eclipse.jdt.launching.ATTR_SHOW_CODEDETAILS_IN_EXCEPTION_MESSAGES" value="true"/>
+    <booleanAttribute key="org.eclipse.jdt.launching.ATTR_USE_CLASSPATH_ONLY_JAR" value="false"/>
+    <stringAttribute key="org.eclipse.jdt.launching.CLASSPATH_PROVIDER" value="org.eclipse.m2e.launchconfig.classpathProvider"/>
+    <stringAttribute key="org.eclipse.jdt.launching.MAIN_TYPE" value="feedcosts.MainApp"/>
+    <stringAttribute key="org.eclipse.jdt.launching.MODULE_NAME" value="stamford"/>
+    <stringAttribute key="org.eclipse.jdt.launching.PROJECT_ATTR" value="StamfordFeeds"/>
+    <stringAttribute key="org.eclipse.jdt.launching.SOURCE_PATH_PROVIDER" value="org.eclipse.m2e.launchconfig.sourcepathProvider"/>
+    <stringAttribute key="org.eclipse.jdt.launching.VM_ARGUMENTS" value="-ea&#13;&#10;--enable-native-access=javafx.graphics&#13;&#10;--add-opens javafx.graphics/com.sun.javafx.application=ALL-UNNAMED &#13;&#10;--add-opens javafx.graphics/com.sun.glass.ui=ALL-UNNAMED &#13;&#10;--add-opens javafx.controls/com.sun.javafx.scene.control=ALL-UNNAMED&#13;&#10;--add-opens java.base/java.nio=ALL-UNNAMED&#13;&#10;--add-opens=java.base/java.nio=ALL-UNNAMED&#13;&#10;--add-opens=java.base/jdk.internal.ref=ALL-UNNAMED&#13;&#10;--sun-misc-unsafe-memory-access=warn"/>
+</launchConfiguration>
