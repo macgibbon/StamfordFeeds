@@ -68,6 +68,18 @@ public class Util {
         awtRobot.keyPress(KeyEvent.VK_ENTER);
         awtRobot.keyRelease(KeyEvent.VK_ENTER);
     }
+    
+    public static void pressGlobalEscapeKey() throws AWTException {
+        java.awt.Robot awtRobot = new java.awt.Robot();
+        awtRobot.keyPress(KeyEvent.VK_ESCAPE);
+        awtRobot.keyRelease(KeyEvent.VK_ESCAPE);
+    }
+    
+    public static void pressGlobalTabKey() throws AWTException {
+        java.awt.Robot awtRobot = new java.awt.Robot();
+        awtRobot.keyPress(KeyEvent.VK_TAB);
+        awtRobot.keyRelease(KeyEvent.VK_TAB);
+    }
 
     public static void delDirTree(File testFolder) throws IOException {
         Path testPath = testFolder.toPath();

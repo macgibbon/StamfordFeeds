@@ -12,4 +12,6 @@ module stamford {
 	requires transitive java.prefs;
 	requires com.github.librepdf.openpdf;
 	requires org.apache.pdfbox;
+	requires jdk.unsupported;
+
 }

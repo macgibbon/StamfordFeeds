@@ -156,8 +156,7 @@
 					--add-opens javafx.graphics/com.sun.javafx.application=ALL-UNNAMED 
 					--add-opens javafx.graphics/com.sun.glass.ui=ALL-UNNAMED 
 					--add-opens javafx.controls/com.sun.javafx.scene.control=ALL-UNNAMED
-					--add-opens java.base/java.nio=ALL-UNNAMED
-					--add-opens jjava.base/java.nio.ch=ALL-UNNAMED
+					--sun-misc-unsafe-memory-access=warn
 					</argLine>
 					<includes>
 						<include>**/*Test.java</include>

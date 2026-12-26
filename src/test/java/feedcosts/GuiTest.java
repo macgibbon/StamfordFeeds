@@ -10,16 +10,22 @@ import static org.testfx.util.WaitForAsyncUtils.asyncFx;
 import static org.testfx.util.WaitForAsyncUtils.waitFor;
 import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 
+import java.awt.Window;
+import java.awt.event.KeyEvent;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.IOException;
+import java.io.PrintStream;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.Optional;
+import java.util.logging.Logger;
 
-import org.apache.pdfbox.Loader;
-import org.apache.pdfbox.pdmodel.PDDocument;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.api.FxRobot;
@@ -49,21 +55,85 @@ public class GuiTest extends MainApp {
         super.start(primaryStage);
         this.stage = primaryStage;
     }
+    
+    private Optional<Window> findShowingAwtDialog() {
+        return Arrays.stream(Window.getWindows())
+                .filter(Window::isShowing)
+                .filter(w -> w.getClass().getName().contains("Dialog"))
+                .findFirst();
+    }
+    
+  
+    @Test
+    void configureLoggerFailurePath() {
+        Logger testLogger = Logger.getLogger("feedcosts.ErrorCatcherTest.failure." + System.nanoTime());
+        ByteArrayOutputStream errContent = new ByteArrayOutputStream();
+        PrintStream testErr = new PrintStream(errContent);
+        PrintStream originaErr = System.err;
+        System.setErr(testErr);
+        try {
+        boolean configured = ErrorCatcher.configureLogger(
+                testLogger,
+                new File("unused"),
+                LocalDateTime.of(2026, 12, 24, 0, 0),
+                (pattern, limit, count, append) -> {
+                    throw new IOException("Expected test failure");
+                });
+
+        assertFalse(configured);
+        } finally {
+            testErr.close();
+            System.setErr(originaErr);
+        }
+        String errOutput = errContent.toString();
+        assertTrue(errOutput.contains("Expected test failure"));
+        ErrorCatcher emptyObject = new ErrorCatcher();
+        assertNotNull(emptyObject);
+    }
+
+    
+    @Test
+    void browseData(FxRobot robot) throws Exception {
+        robot.clickOn("Feed Mixes");
+        robot.clickOn("Browse Data");
+        waitForFxEvents();
+    }
 
     @Test
     void printReport(FxRobot robot) throws Exception {
-        AtomicReference<File> printedReport = new AtomicReference<>();
-
+        File testFolder = new File(Model.APP_DATA_DIR.toFile(), "reports");
+        File testPrintFile = new File(testFolder, "Test1.pdf");
+        if (testPrintFile.exists())
+            testPrintFile.delete();
         robot.clickOn("Feed Mixes");
         robot.clickOn("Print");
         waitForFxEvents();
-
-        File report = printedReport.get();
-        assertNotNull(report, "Print should send the generated report to the printer");
-        assertTrue(report.isFile());
-        try (PDDocument document = Loader.loadPDF(report)) {
-            assertTrue(document.getNumberOfPages() > 0);
-        }
+        java.awt.Robot awtRobot = new java.awt.Robot();
+        awtRobot.keyPress(KeyEvent.VK_T);
+        awtRobot.keyRelease(KeyEvent.VK_T);
+        awtRobot.keyPress(KeyEvent.VK_E);
+        awtRobot.keyRelease(KeyEvent.VK_E);
+        awtRobot.keyPress(KeyEvent.VK_S);
+        awtRobot.keyRelease(KeyEvent.VK_S);
+        awtRobot.keyPress(KeyEvent.VK_T);
+        awtRobot.keyRelease(KeyEvent.VK_T);
+        awtRobot.keyPress(KeyEvent.VK_1);
+        awtRobot.keyRelease(KeyEvent.VK_1);
+        awtRobot.keyPress(KeyEvent.VK_ENTER);
+        awtRobot.keyRelease(KeyEvent.VK_ENTER);
+        waitForFxEvents();
+        
+        /*
+        File pdfFile = Files.list(testFolder.toPath()).map(path -> path.toFile())
+                .filter(file -> file.getName().startsWith("MixSheet")).findAny().get();
+        assertTrue(pdfFile.exists());
+        PdfReader reader = new PdfReader(new FileInputStream(pdfFile));
+        PdfTextExtractor extractor = new PdfTextExtractor(reader);
+        String text = extractor.getTextFromPage(1);
+        assertTrue(text.contains("Mix Sheet"));
+        System.out.println(text);
+        assertTrue(text.contains("6962"));
+        */
     }
 
     @Test

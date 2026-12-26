@@ -4,6 +4,7 @@ import static feedcosts.Alerts.showFeedIngredientInputError;
 import static feedcosts.Alerts.showFeedMixInputError;
 import static feedcosts.Alerts.showInputError;
 
+import java.awt.print.PrinterAbortException;
 import java.awt.print.PrinterJob;
 import java.io.File;
 import java.io.IOException;
@@ -24,7 +25,6 @@ import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.ObservableList;
-import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -490,22 +490,29 @@ public class MainController implements Initializable {
 	}
 
 	@FXML
-    private void onPrint() throws Exception {
+    public void onPrint() throws Exception {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
         String filename = String.format("MixSheet%s.pdf", formatter.format(LocalDateTime.now()));
         File reportDir = new File(Model.APP_DATA_DIR.toFile(), "reports");
         reportDir.mkdirs();
         File outFile = new File(reportDir, filename);
-
         new FeedSheet().write(outFile, ingredientstable, feedmixtable);
-        try (PDDocument document = Loader.loadPDF(outFile)) {
+  
+
+        PDDocument document = Loader.loadPDF(outFile);
+        try {
+            // Create a PrinterJob
             PrinterJob job = PrinterJob.getPrinterJob();
+            // Set the PDF document as the printable object
             job.setPageable(new PDFPageable(document));
-            if (job.printDialog()) {
-                job.print();
-            }
+            job.print();
+            // Close the document
+        } catch (PrinterAbortException e) {
+            // User cancelled the print job
+        } finally {
+            document.close();
         }
-    }   
+    }
 
     private StringConverter<Double> stringToAmountConverter() {
         return new StringConverter<>() {

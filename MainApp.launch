@@ -17,5 +17,5 @@
     <stringAttribute key="org.eclipse.jdt.launching.MODULE_NAME" value="stamford"/>
     <stringAttribute key="org.eclipse.jdt.launching.PROJECT_ATTR" value="StamfordFeeds"/>
     <stringAttribute key="org.eclipse.jdt.launching.SOURCE_PATH_PROVIDER" value="org.eclipse.m2e.launchconfig.sourcepathProvider"/>
-    <stringAttribute key="org.eclipse.jdt.launching.VM_ARGUMENTS" value="-ea&#13;&#10;--enable-native-access=javafx.graphics&#13;&#10;--add-opens javafx.graphics/com.sun.javafx.application=ALL-UNNAMED &#13;&#10;--add-opens javafx.graphics/com.sun.glass.ui=ALL-UNNAMED &#13;&#10;--add-opens javafx.controls/com.sun.javafx.scene.control=ALL-UNNAMED&#13;&#10;--add-opens java.base/java.nio=ALL-UNNAMED&#13;&#10;--add-opens=java.base/java.nio=ALL-UNNAMED&#13;&#10;--add-opens=java.base/jdk.internal.ref=ALL-UNNAMED&#13;&#10;--sun-misc-unsafe-memory-access=warn"/>
+    <stringAttribute key="org.eclipse.jdt.launching.VM_ARGUMENTS" value="-ea&#13;&#10;--enable-native-access=javafx.graphics&#13;&#10;--add-opens javafx.graphics/com.sun.javafx.application=ALL-UNNAMED &#13;&#10;--add-opens javafx.graphics/com.sun.glass.ui=ALL-UNNAMED &#13;&#10;--add-opens javafx.controls/com.sun.javafx.scene.control=ALL-UNNAMED&#13;&#10;--sun-misc-unsafe-memory-access=warn"/>
 </launchConfiguration>
