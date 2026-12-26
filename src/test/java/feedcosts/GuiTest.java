@@ -10,20 +10,16 @@ import static org.testfx.util.WaitForAsyncUtils.asyncFx;
 import static org.testfx.util.WaitForAsyncUtils.waitFor;
 import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 
-import java.awt.AWTException;
-import java.awt.Dialog;
-import java.awt.EventQueue;
-import java.awt.Window;
+import java.io.File;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
-import java.util.concurrent.Callable;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicReference;
 
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.api.FxRobot;
@@ -55,26 +51,19 @@ public class GuiTest extends MainApp {
     }
 
     @Test
-    void printReport(FxRobot robot) throws TimeoutException, AWTException {
+    void printReport(FxRobot robot) throws Exception {
+        AtomicReference<File> printedReport = new AtomicReference<>();
+        waitFor(asyncFx(() -> controller.setReportPrinter(printedReport::set)));
         robot.clickOn("Feed Mixes");
         robot.clickOn("Print");
-        // 2. Wait for the AWT Dialog to become visible
-        WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS, () ->
-        Arrays.stream(Window.getWindows())
-              .anyMatch(w -> w instanceof Dialog d && d.isShowing())
-    );
+        waitForFxEvents();
 
-    // 3. Find the active AWT Dialog
-    Dialog awtDialog = Arrays.stream(Window.getWindows())
-        .filter(w -> w instanceof Dialog d && d.isShowing())
-        .map(Dialog.class::cast)
-        .findFirst()
-        .orElseThrow();
-    Util.pressGlobalEnterKey();
-    Util.pressGlobalEnterKey();
-    System.out.println("AWT Dialog Title: " + awtDialog.getTitle());
-    Arrays.stream(awtDialog.getComponents()).forEach(c -> System.out.println("Component: " + c.getClass().getName()));
-      //  assertEquals("Expected Title", awtDialog.getTitle());
+        File report = printedReport.get();
+        assertNotNull(report, "Print should send the generated report to the printer");
+        assertTrue(report.isFile());
+        try (PDDocument document = Loader.loadPDF(report)) {
+            assertTrue(document.getNumberOfPages() > 0);
+        }
     }
 
     @Test
