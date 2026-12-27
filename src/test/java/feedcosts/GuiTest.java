@@ -4,6 +4,7 @@ package feedcosts;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.testfx.util.WaitForAsyncUtils.asyncFx;
@@ -169,34 +170,69 @@ public class GuiTest extends MainApp {
         delay(2);
         awtRobot.keyPress(KeyEvent.VK_ENTER);
         awtRobot.keyRelease(KeyEvent.VK_ENTER);
+        delay(2);        
+    }
+    
+    @Test
+    void cancelprintReport(FxRobot robot) throws Exception {
+        File testFolder = new File(Model.APP_DATA_DIR.toFile(), "reports");
+        testFolder.mkdirs();
+        long beforeCount;
+        try (Stream<Path> files = Files.list(testFolder.toPath())) {
+            files.map(Path::toFile)
+                    .filter(file -> file.getName().toLowerCase().startsWith("test"))
+                    .forEach(File::delete);
+        }
+        robot.clickOn("Feed Mixes");
+        robot.clickOn("Print");
+
+        Optional<Window> maybePrintDialog = loopTilShowingAwtDialog(window -> true);
+        if (maybePrintDialog.isEmpty()) {
+            fail("Print dialog did not appear within 20 seconds");
+        }
+        Window printDialog = maybePrintDialog.get();
+        printDialog.toFront();
+        printDialog.requestFocus();
+        java.awt.Robot awtRobot = new java.awt.Robot();
         delay(2);
+        awtRobot.keyPress(KeyEvent.VK_TAB);
+        awtRobot.keyRelease(KeyEvent.VK_TAB);
+
+        awtRobot.keyPress(KeyEvent.VK_TAB);
+        awtRobot.keyRelease(KeyEvent.VK_TAB);
+        awtRobot.keyPress(KeyEvent.VK_TAB);
+        awtRobot.keyRelease(KeyEvent.VK_TAB);
+        awtRobot.keyPress(KeyEvent.VK_TAB);
+        awtRobot.keyRelease(KeyEvent.VK_TAB);
+        awtRobot.keyPress(KeyEvent.VK_TAB);
+        awtRobot.keyRelease(KeyEvent.VK_TAB);
+        awtRobot.keyPress(KeyEvent.VK_TAB);
+        awtRobot.keyRelease(KeyEvent.VK_TAB);
+        awtRobot.keyPress(KeyEvent.VK_TAB);
+        awtRobot.keyRelease(KeyEvent.VK_TAB);
+        awtRobot.keyPress(KeyEvent.VK_TAB);
+        awtRobot.keyRelease(KeyEvent.VK_TAB);
         
-        /*
-        Optional<Window> maybeSaveDialog = loopTilShowingAwtDialog(window -> window instanceof java.awt.FileDialog);
-        if (maybeSaveDialog.isEmpty()) {
-            fail("Save dialog did not appear after confirming print");
-        }
-
-        Window saveDialog = maybeSaveDialog.get();
-        saveDialog.toFront();
-        saveDialog.requestFocus();
-     
-        String fileName ="Test";
-        char[] chars = fileName.toCharArray();
-        for (char c : chars) {
-            awtRobot.type(Character.toUpperCase(c));
-        }
-        awtRobot.type(KeyEvent.VK_ENTER);
-        awtRobot.type(KeyEvent.VK_ENTER);
-
-     //   boolean created = WaitForAsyncUtils.waitForAsync(20000L,
-     //           () -> new File(testFolder, fileName).exists());
-     //   assertTrue(created, "Expected printed PDF file was not created: " + fileName);
-
-     //   waitForFxEvents();
-      //  */
+        awtRobot.keyPress(KeyEvent.VK_ENTER);
+        awtRobot.keyRelease(KeyEvent.VK_ENTER);
+       
+        delay(2);
+       
     }
 
+    @Test
+    void printPdfException(FxRobot robot) {
+        Exception exception = null;
+        try {
+            Util.reflectiveGetMethod(controller, "printPdfFile").invoke(controller, new Object[] { null });
+        } catch (IllegalAccessException | InvocationTargetException e) {
+           exception = e;
+        }
+        assertTrue(exception != null);
+        InvocationTargetException ite = (InvocationTargetException) exception;
+        assertTrue((ite.getTargetException() instanceof RuntimeException ));
+    }
+    
     @Test
     void forceErrorDisplayOnNullPointerException(FxRobot robot) {
         robot.clickOn("Feed Mixes");

@@ -500,28 +500,26 @@ public class MainController implements Initializable {
         File outFile = new File(reportDir, filename);
         FeedSheet feedSheet = new FeedSheet();
         feedSheet.write(outFile, ingredientstable, feedmixtable);
-        EventQueue.invokeLater(() -> {
-            try {
-                printPdfFile(outFile);
-            } catch (IOException | PrinterException e) {
-                throw new RuntimeException("Error printing PDF file: " + e.getMessage(), e);
-            }
-        });        
+        EventQueue.invokeLater(() ->  printPdfFile(outFile));          
     }
 
-    private void printPdfFile(File outFile) throws IOException, PrinterException {
-        PDDocument document = Loader.loadPDF(outFile);
+    private void printPdfFile(File outFile) {
         try {
-            // Create a PrinterJob
-            PrinterJob job = PrinterJob.getPrinterJob();
-            // Set the PDF document as the printable object
-            job.setPageable(new PDFPageable(document));
-            if (job.printDialog()) {
-                job.print();
+            PDDocument document = Loader.loadPDF(outFile);
+            try {
+                // Create a PrinterJob
+                PrinterJob job = PrinterJob.getPrinterJob();
+                // Set the PDF document as the printable object
+                job.setPageable(new PDFPageable(document));
+                if (job.printDialog()) {
+                    job.print();
+                }
+                // Close the document
+            } finally {
+                document.close();
             }
-            // Close the document
-        }  finally {
-            document.close();
+        } catch (Exception e) {
+            throw new RuntimeException("Error printing PDF file: " + e.getMessage(), e);
         }
     }
 
