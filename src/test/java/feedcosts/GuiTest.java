@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 import static org.testfx.util.WaitForAsyncUtils.asyncFx;
 import static org.testfx.util.WaitForAsyncUtils.waitFor;
 import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
+import static feedcosts.Util.*;
 
 import java.awt.Window;
 import java.awt.event.KeyEvent;
@@ -18,13 +19,18 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import java.util.logging.Logger;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -44,6 +50,7 @@ import javafx.scene.control.TreeTableView;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 
+
 @ExtendWith(ApplicationExtension.class)
 public class GuiTest extends MainApp {
 
@@ -54,13 +61,6 @@ public class GuiTest extends MainApp {
     public void onStart(Stage primaryStage) throws Exception {
         super.start(primaryStage);
         this.stage = primaryStage;
-    }
-    
-    private Optional<Window> findShowingAwtDialog() {
-        return Arrays.stream(Window.getWindows())
-                .filter(Window::isShowing)
-                .filter(w -> w.getClass().getName().contains("Dialog"))
-                .findFirst();
     }
     
   
@@ -99,16 +99,60 @@ public class GuiTest extends MainApp {
         waitForFxEvents();
     }
 
+    private Optional<Window> findShowingAwtDialog(Predicate<Window> matcher) {
+        /*
+        Window[] windows = Window.getWindows();
+        for (Window window : windows) {
+            System.out.println("Window: " + window.getClass().getName() + ", showing: " + window.isShowing());
+        }
+        */
+        Optional<Window> maybeDialog = Arrays.stream(Window.getWindows())
+                .filter(Window::isShowing)
+                .filter(matcher)
+                .findFirst();
+      //  System.out.println("Dialog " + (maybeDialog.isPresent() ? maybeDialog.get().getClass().getName() : "not found"));
+        return maybeDialog;
+    }
+    
+    private Optional<Window> loopTilShowingAwtDialog(Predicate<Window> matcher) {
+       long startTime = System.currentTimeMillis();
+       Optional<Window> maybeDialog = Optional.empty();
+        while (System.currentTimeMillis()-startTime < 10000) {
+            maybeDialog = findShowingAwtDialog(matcher);
+            if (maybeDialog.isPresent()) {
+               break;
+            }
+            delay(1);      
+        }
+        return maybeDialog;
+    }
+    
     @Test
     void printReport(FxRobot robot) throws Exception {
         File testFolder = new File(Model.APP_DATA_DIR.toFile(), "reports");
-        File testPrintFile = new File(testFolder, "Test1.pdf");
-        if (testPrintFile.exists())
-            testPrintFile.delete();
+        testFolder.mkdirs();
+        long beforeCount;
+        try (Stream<Path> files = Files.list(testFolder.toPath())) {
+            files.map(Path::toFile)
+                    .filter(file -> file.getName().toLowerCase().startsWith("test"))
+                    .forEach(File::delete);
+        }
         robot.clickOn("Feed Mixes");
         robot.clickOn("Print");
-        waitForFxEvents();
+
+        Optional<Window> maybePrintDialog = loopTilShowingAwtDialog(window -> true);
+        if (maybePrintDialog.isEmpty()) {
+            fail("Print dialog did not appear within 20 seconds");
+        }
+        Window printDialog = maybePrintDialog.get();
+        printDialog.toFront();
+        printDialog.requestFocus();
         java.awt.Robot awtRobot = new java.awt.Robot();
+        delay(2);
+        awtRobot.keyPress(KeyEvent.VK_ENTER);
+        awtRobot.keyRelease(KeyEvent.VK_ENTER);
+       
+        delay(2);
         awtRobot.keyPress(KeyEvent.VK_T);
         awtRobot.keyRelease(KeyEvent.VK_T);
         awtRobot.keyPress(KeyEvent.VK_E);
@@ -117,23 +161,40 @@ public class GuiTest extends MainApp {
         awtRobot.keyRelease(KeyEvent.VK_S);
         awtRobot.keyPress(KeyEvent.VK_T);
         awtRobot.keyRelease(KeyEvent.VK_T);
-        awtRobot.keyPress(KeyEvent.VK_1);
-        awtRobot.keyRelease(KeyEvent.VK_1);
         awtRobot.keyPress(KeyEvent.VK_ENTER);
         awtRobot.keyRelease(KeyEvent.VK_ENTER);
-        waitForFxEvents();
+        delay(2);
+        awtRobot.keyPress(KeyEvent.VK_TAB);
+        awtRobot.keyRelease(KeyEvent.VK_TAB);
+        delay(2);
+        awtRobot.keyPress(KeyEvent.VK_ENTER);
+        awtRobot.keyRelease(KeyEvent.VK_ENTER);
+        delay(2);
         
         /*
-        File pdfFile = Files.list(testFolder.toPath()).map(path -> path.toFile())
-                .filter(file -> file.getName().startsWith("MixSheet")).findAny().get();
-        assertTrue(pdfFile.exists());
-        PdfReader reader = new PdfReader(new FileInputStream(pdfFile));
-        PdfTextExtractor extractor = new PdfTextExtractor(reader);
-        String text = extractor.getTextFromPage(1);
-        assertTrue(text.contains("Mix Sheet"));
-        System.out.println(text);
-        assertTrue(text.contains("6962"));
-        */
+        Optional<Window> maybeSaveDialog = loopTilShowingAwtDialog(window -> window instanceof java.awt.FileDialog);
+        if (maybeSaveDialog.isEmpty()) {
+            fail("Save dialog did not appear after confirming print");
+        }
+
+        Window saveDialog = maybeSaveDialog.get();
+        saveDialog.toFront();
+        saveDialog.requestFocus();
+     
+        String fileName ="Test";
+        char[] chars = fileName.toCharArray();
+        for (char c : chars) {
+            awtRobot.type(Character.toUpperCase(c));
+        }
+        awtRobot.type(KeyEvent.VK_ENTER);
+        awtRobot.type(KeyEvent.VK_ENTER);
+
+     //   boolean created = WaitForAsyncUtils.waitForAsync(20000L,
+     //           () -> new File(testFolder, fileName).exists());
+     //   assertTrue(created, "Expected printed PDF file was not created: " + fileName);
+
+     //   waitForFxEvents();
+      //  */
     }
 
     @Test

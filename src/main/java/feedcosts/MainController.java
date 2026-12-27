@@ -4,7 +4,9 @@ import static feedcosts.Alerts.showFeedIngredientInputError;
 import static feedcosts.Alerts.showFeedMixInputError;
 import static feedcosts.Alerts.showInputError;
 
+import java.awt.EventQueue;
 import java.awt.print.PrinterAbortException;
+import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
 import java.io.File;
 import java.io.IOException;
@@ -496,20 +498,29 @@ public class MainController implements Initializable {
         File reportDir = new File(Model.APP_DATA_DIR.toFile(), "reports");
         reportDir.mkdirs();
         File outFile = new File(reportDir, filename);
-        new FeedSheet().write(outFile, ingredientstable, feedmixtable);
-  
+        FeedSheet feedSheet = new FeedSheet();
+        feedSheet.write(outFile, ingredientstable, feedmixtable);
+        EventQueue.invokeLater(() -> {
+            try {
+                printPdfFile(outFile);
+            } catch (IOException | PrinterException e) {
+                throw new RuntimeException("Error printing PDF file: " + e.getMessage(), e);
+            }
+        });        
+    }
 
+    private void printPdfFile(File outFile) throws IOException, PrinterException {
         PDDocument document = Loader.loadPDF(outFile);
         try {
             // Create a PrinterJob
             PrinterJob job = PrinterJob.getPrinterJob();
             // Set the PDF document as the printable object
             job.setPageable(new PDFPageable(document));
-            job.print();
+            if (job.printDialog()) {
+                job.print();
+            }
             // Close the document
-        } catch (PrinterAbortException e) {
-            // User cancelled the print job
-        } finally {
+        }  finally {
             document.close();
         }
     }
