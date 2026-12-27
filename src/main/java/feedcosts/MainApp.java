@@ -3,8 +3,8 @@ package feedcosts;
 import static feedcosts.ErrorCatcher.show;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +29,7 @@ public class MainApp extends Application {
     public static SimpleStringProperty version = new SimpleStringProperty("Development IDE");
 
     @Override
-    public void start(Stage primaryStage) throws FileNotFoundException {
+    public void start(Stage primaryStage) throws IOException {
 
         File userHome = new File(System.getProperty("user.home"));
         File appDir = new File(userHome, ".feedcosts");
@@ -66,7 +66,7 @@ public class MainApp extends Application {
         }
     }
 
-    private static List<Image> loadAppIcons() {
+    private static List<Image> loadAppIcons() throws IOException {
         List<Image> icons = new ArrayList<>();
         String[] iconResources = {
             "/feedcosts/corn-dollar-icon-16.png",
@@ -75,14 +75,11 @@ public class MainApp extends Application {
             "/feedcosts/corn-dollar-icon-128.png",
             "/feedcosts/corn-dollar-icon-256.png"
         };
-
         for (String iconResource : iconResources) {
-            URL resource = MainApp.class.getResource(iconResource);
-            if (resource != null) {
-                icons.add(new Image(resource.toExternalForm()));
+            try (InputStream iconstream = MainApp.class.getResourceAsStream(iconResource)) {
+                icons.add(new Image(iconstream));
             }
         }
-
         return icons;
     }
 

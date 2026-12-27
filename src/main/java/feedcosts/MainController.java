@@ -5,8 +5,6 @@ import static feedcosts.Alerts.showFeedMixInputError;
 import static feedcosts.Alerts.showInputError;
 
 import java.awt.EventQueue;
-import java.awt.print.PrinterAbortException;
-import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
 import java.io.File;
 import java.io.IOException;
@@ -154,7 +152,7 @@ public class MainController implements Initializable {
         ingredientstable.setItems(model.ingredientList);
     }
     
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({ "unchecked", "unused" })
     private void initializeFeedMixTreeTable() { 
         feedmixtable.getColumns().clear();
         feedmixtable.setEditable(true);
@@ -176,7 +174,7 @@ public class MainController implements Initializable {
             });            
             column.setCellFactory(col -> new TreeTableCell<>() {
                 @Override
-                protected void updateItem(String item, boolean empty) {
+                protected void updateItem(String item, boolean empty) {                  
                     super.updateItem(item, empty);
                     setAlignment(Pos.CENTER_LEFT);
                     setText(empty | item == null ? "" : item);
