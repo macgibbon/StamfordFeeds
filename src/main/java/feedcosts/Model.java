@@ -33,16 +33,10 @@ public class Model {
     }
 
     public static Model loadFromDisk() {
-        try {
-        JsonReader reader = new JsonReader(new BufferedReader(new FileReader(FEED_COSTS_FILE.toFile())));
-        try {
+        try (JsonReader reader = new JsonReader(new BufferedReader(new FileReader(FEED_COSTS_FILE.toFile())))) {
             Object modelRead = GSON.fromJson(reader, Model.class);
             return (Model) modelRead;
-        } finally {
-            reader.close();
-        }
-        }
-        catch(IOException e) {
+        } catch(IOException e) {
             throw new RuntimeException("Error reading model from file: " + FEED_COSTS_FILE, e);
         }
     }
@@ -82,16 +76,10 @@ public class Model {
     }
 
     private void saveToFile(File file) {
-        JsonWriter writer;
-        try {
-            writer = new JsonWriter(new BufferedWriter(new FileWriter(file)));
+        try (JsonWriter writer = new JsonWriter(new BufferedWriter(new FileWriter(file)))) {
             writer.setIndent("  "); // Set indentation for pretty printing
             writer.setFormattingStyle(FormattingStyle.PRETTY); // Set formatting style to pretty
-            try {
-                GSON.toJson(this, this.getClass(), writer);
-            } finally {
-                writer.close();
-            }
+            GSON.toJson(this, this.getClass(), writer);
             isDirty.set(false);
         } catch (IOException e) {
           throw new RuntimeException("Error saving model to file: " + FEED_COSTS_FILE, e);
