@@ -228,6 +228,16 @@
 										<exclude>META-INF/*.DSA</exclude>
 										<exclude>META-INF/*.RSA</exclude>
 										<exclude>META-INF/substrate/config/*</exclude>
+										<exclude>META-INF/native/**</exclude>
+										<exclude>META-INF/native-image/**</exclude>
+										<exclude>META-INF/maven/**</exclude>	
+										<exclude>META-INF/proguard/**</exclude>	
+
+										<exclude>**/*.bat</exclude>				
+										<exclude>**/*.dll</exclude>
+										<exclude>**/*.so</exclude>
+										<exclude>**/*.dylib</exclude>
+										<exclude>**/*.jnilib</exclude>
 									</excludes>
 								</filter>
 							</filters>
