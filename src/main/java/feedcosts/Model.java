@@ -55,7 +55,7 @@ public class Model {
         selectedFeedMix.getIngredients().put(feedMixComponent.name(), feedMixComponent.lbs());
         feedMixes.get(selectedFeedMix.getFeedMixName()).getIngredients().put(feedMixComponent.name(), feedMixComponent.lbs());
         refreshFeedMixes();
-        isDirty.set(true);
+        markDirty();
     }
 
     public TreeMap<String, FeedMix> getFeedMixes() {
@@ -68,7 +68,7 @@ public class Model {
     public void putFeedMix(FeedMix feedMix) {
         feedMixes.put(feedMix.getFeedMixName(), feedMix);
         refreshFeedMixes();
-        isDirty.set(true);
+        markDirty();
     }
 
     public void save() {
@@ -89,7 +89,7 @@ public class Model {
     public void setFeedMixes(TreeMap<String, FeedMix> feedMixes) {
         this.feedMixes = feedMixes;
         refreshFeedMixes();
-        isDirty.set(true);;
+        markDirty();
     }
 
 	private void refreshFeedMixes() {
@@ -110,23 +110,23 @@ public class Model {
     
     public void setIngredients(TreeMap<String, Ingredient> ingredients) {
         this.ingredients = ingredients;
-        this.ingredientList.setAll(ingredients.values());
+        refreshIngredientList();
         refreshFeedMixes();
-        isDirty.set(true);
+        markDirty();
     }
 
 	public void putIngredient(String ingredient, Ingredient updatedIngredient) {
 		this.ingredients.put(ingredient, updatedIngredient);
-		this.ingredientList.setAll(ingredients.values());
+    refreshIngredientList();
 		refreshFeedMixes();
-		isDirty.set(true);
+    markDirty();
 	}
 
 	public void removeIngredient(String ingredient) {
 		this.ingredients.remove(ingredient);
-		this.ingredientList.setAll(ingredients.values());
+    refreshIngredientList();
 		refreshFeedMixes();
-		isDirty.set(true);
+    markDirty();
 	}
 
 	public String getDescription(String ingredientName) {
@@ -148,7 +148,7 @@ public class Model {
 	public void removeFeedMix(String feedMixName) {
 		feedMixes.remove(feedMixName);		
 		refreshFeedMixes();
-		 isDirty.set(true);
+    markDirty();
 	}
 
     public void setDirty(boolean b) {
@@ -159,13 +159,21 @@ public class Model {
         FeedMix feedMix = feedMixes.get(feedMixName);
         feedMix.getIngredients().put(ingredientName, newLbs);
         refreshFeedMixes();
-        isDirty.set(true);
+        markDirty();
     }
 
     public void removeFeedIngredient(String feedMixName, String ingredientName) {
         FeedMix feedMix = feedMixes.get(feedMixName);
         feedMix.getIngredients().remove(ingredientName);
         refreshFeedMixes();
+        markDirty();
+    }
+
+    private void refreshIngredientList() {
+        this.ingredientList.setAll(ingredients.values());
+    }
+
+    private void markDirty() {
         isDirty.set(true);
     }
     

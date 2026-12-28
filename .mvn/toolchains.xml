@@ -9,7 +9,7 @@
       <vendor>zulu</vendor>
     </provides>
     <configuration>
-      <jdkHome>C:\Tools\zulu27.28.103-ca-fx-jdk27.0.0-win_x64</jdkHome>
+      <jdkHome>C:\Tools\zulu27.30.201-ca-jdk27.0.1.1-win_x64</jdkHome>
     </configuration>
   </toolchain>
 </toolchains>

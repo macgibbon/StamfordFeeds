@@ -21,13 +21,22 @@ import javafx.scene.control.TreeTableView;
 
 public class FeedSheet {
 
+    private static final Font TITLE_FONT = FontFactory.getFont(FontFactory.TIMES_ROMAN, 12, Font.BOLD);
+    private static final Font HEADER_FONT = FontFactory.getFont(FontFactory.TIMES_ROMAN, 11, Font.BOLD);
+    private static final Font BODY_FONT = FontFactory.getFont(FontFactory.TIMES_ROMAN, 11, Font.NORMAL);
+    private static final Font DETAIL_HEADER_FONT = FontFactory.getFont(FontFactory.TIMES_ROMAN, 9, Font.BOLD);
+    private static final String COL_FEED_MIX_NAME = "Feed Mix Name";
+    private static final String COL_FEED_MIX_COST = "Feed Mix Cost";
+    private static final String COL_INGREDIENT_AMOUNT = "Ingredient Amount";
+    private static final String COL_INGREDIENT_COST = "Ingredient Cost";
+
     public void write(File outFile, TableView<Ingredient> ingredientstable, TreeTableView<MyTreeNode> feedmixtable) throws Exception {
         Document document = new Document(PageSize.LETTER, 18, 18, 18, 18);
         try (FileOutputStream output = new FileOutputStream(outFile)) {
             PdfWriter.getInstance(document, output);
             document.open();
             try {
-                Paragraph title = new Paragraph("Ingredients", FontFactory.getFont(FontFactory.TIMES_ROMAN, 12, Font.BOLD));
+                Paragraph title = new Paragraph("Ingredients", TITLE_FONT);
                 title.setAlignment(Paragraph.ALIGN_CENTER);
                 document.add(title);
 
@@ -38,36 +47,26 @@ public class FeedSheet {
                         .filter(text -> !text.isBlank())                        
                         .toList();
                 for (String header : headers) {
-                    table.addCell(new PdfPCell(new Phrase(header, FontFactory.getFont(FontFactory.TIMES_ROMAN, 11, Font.BOLD))));
+                    table.addCell(createCell(header, HEADER_FONT, PdfPCell.ALIGN_LEFT));
                 }
                 for (Ingredient ingredient : ingredientstable.getItems()) {
-                    PdfPCell name = new PdfPCell(new Phrase(ingredient.name(), FontFactory.getFont(FontFactory.TIMES_ROMAN, 11, Font.BOLD)));
-                    name.setHorizontalAlignment(PdfPCell.ALIGN_LEFT);
-                    table.addCell(name);
-
-                    PdfPCell description = new PdfPCell(new Phrase(ingredient.description(), FontFactory.getFont(FontFactory.TIMES_ROMAN, 11, Font.NORMAL)));
-                    description.setHorizontalAlignment(PdfPCell.ALIGN_LEFT);
-                    table.addCell(description);
-
-                    PdfPCell cost = new PdfPCell(new Phrase(String.format("$%.2f", ingredient.pricePerTon()), FontFactory.getFont(FontFactory.TIMES_ROMAN, 11, Font.NORMAL)));
-                    cost.setHorizontalAlignment(PdfPCell.ALIGN_RIGHT);
-                    table.addCell(cost);
+                    table.addCell(createCell(ingredient.name(), HEADER_FONT, PdfPCell.ALIGN_LEFT));
+                    table.addCell(createCell(ingredient.description(), BODY_FONT, PdfPCell.ALIGN_LEFT));
+                    table.addCell(createCell(String.format("$%.2f", ingredient.pricePerTon()), BODY_FONT, PdfPCell.ALIGN_RIGHT));
                 }
                 document.add(table);
 
                 document.newPage();
-                Paragraph mixTitle = new Paragraph("Feed Mixes", FontFactory.getFont(FontFactory.TIMES_ROMAN, 12, Font.BOLD));
+                Paragraph mixTitle = new Paragraph("Feed Mixes", TITLE_FONT);
                 mixTitle.setAlignment(Paragraph.ALIGN_CENTER);
                 document.add(mixTitle);
 
-                TreeTableColumn<MyTreeNode, ?> nameColumn = feedmixtable.getColumns().stream()
-                        .filter(column -> "Feed Mix Name".equals(column.getText())).findFirst().orElseThrow();
-                TreeTableColumn<MyTreeNode, ?> costColumn = feedmixtable.getColumns().stream()
-                        .filter(column -> "Feed Mix Cost".equals(column.getText())).findFirst().orElseThrow();
+                TreeTableColumn<MyTreeNode, ?> nameColumn = findColumnByText(feedmixtable, COL_FEED_MIX_NAME);
+                TreeTableColumn<MyTreeNode, ?> costColumn = findColumnByText(feedmixtable, COL_FEED_MIX_COST);
                 PdfPTable mixTable = new PdfPTable(new float[] { 4.0f, 1.5f });
                 mixTable.setWidthPercentage(100.0f);
                 for (String header : List.of(nameColumn.getText(), costColumn.getText())) {
-                    mixTable.addCell(new PdfPCell(new Phrase(header, FontFactory.getFont(FontFactory.TIMES_ROMAN, 11, Font.BOLD))));
+                    mixTable.addCell(createCell(header, HEADER_FONT, PdfPCell.ALIGN_LEFT));
                 }
                 TreeItem<MyTreeNode> root = feedmixtable.getRoot();
 
@@ -75,18 +74,14 @@ public class FeedSheet {
                     for (TreeItem<MyTreeNode> mix : root.getChildren()) {
                         Object nameValue = nameColumn.getCellData(mix);
                         Object costValue = costColumn.getCellData(mix);
-                        mixTable.addCell(new PdfPCell(new Phrase( nameValue.toString(),
-                                FontFactory.getFont(FontFactory.TIMES_ROMAN, 11, Font.NORMAL))));
-                        PdfPCell mixCost = new PdfPCell(new Phrase(costValue.toString(),
-                                FontFactory.getFont(FontFactory.TIMES_ROMAN, 11, Font.NORMAL)));
-                        mixCost.setHorizontalAlignment(PdfPCell.ALIGN_RIGHT);
-                        mixTable.addCell(mixCost);
+                        mixTable.addCell(createCell(nameValue.toString(), BODY_FONT, PdfPCell.ALIGN_LEFT));
+                        mixTable.addCell(createCell(costValue.toString(), BODY_FONT, PdfPCell.ALIGN_RIGHT));
                     }
       
                 document.add(mixTable);
 
                 document.newPage();
-                Paragraph detailTitle = new Paragraph("Feed Mix Details", FontFactory.getFont(FontFactory.TIMES_ROMAN, 12, Font.BOLD));
+                Paragraph detailTitle = new Paragraph("Feed Mix Details", TITLE_FONT);
                 detailTitle.setAlignment(Paragraph.ALIGN_CENTER);
                 document.add(detailTitle);
 
@@ -106,8 +101,7 @@ public class FeedSheet {
                         detailTable.setSpacingBefore(20.0f);
                         detailTable.setKeepTogether(true);
                         for (TreeTableColumn<MyTreeNode, ?> column : columns) {
-                            detailTable.addCell(new PdfPCell(new Phrase(column.getText(),
-                                    FontFactory.getFont(FontFactory.TIMES_ROMAN, 9, Font.BOLD))));
+                            detailTable.addCell(createCell(column.getText(), DETAIL_HEADER_FONT, PdfPCell.ALIGN_LEFT));
                         }
                         detailTable.setHeaderRows(1);
                         addDetailRow(detailTable, columns, mix, true);
@@ -127,13 +121,25 @@ public class FeedSheet {
             TreeItem<MyTreeNode> item, boolean parent) {
         for (TreeTableColumn<MyTreeNode, ?> column : columns) {
             Object value = column.getCellData(item);
-            PdfPCell cell = new PdfPCell(new Phrase(value.toString(),
-                    FontFactory.getFont(FontFactory.TIMES_ROMAN, 9, parent ? Font.BOLD : Font.NORMAL)));
-            if (List.of("Feed Mix Cost", "Ingredient Amount", "Ingredient Cost").contains(column.getText())) {
-                cell.setHorizontalAlignment(PdfPCell.ALIGN_RIGHT);
-            }
-            table.addCell(cell);
+            Font rowFont = FontFactory.getFont(FontFactory.TIMES_ROMAN, 9, parent ? Font.BOLD : Font.NORMAL);
+            int alignment = List.of(COL_FEED_MIX_COST, COL_INGREDIENT_AMOUNT, COL_INGREDIENT_COST).contains(column.getText())
+                    ? PdfPCell.ALIGN_RIGHT
+                    : PdfPCell.ALIGN_LEFT;
+            table.addCell(createCell(value.toString(), rowFont, alignment));
         }
+    }
+
+    private static TreeTableColumn<MyTreeNode, ?> findColumnByText(TreeTableView<MyTreeNode> feedmixtable, String text) {
+        return feedmixtable.getColumns().stream()
+                .filter(column -> text.equals(column.getText()))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    private static PdfPCell createCell(String text, Font font, int horizontalAlignment) {
+        PdfPCell cell = new PdfPCell(new Phrase(text, font));
+        cell.setHorizontalAlignment(horizontalAlignment);
+        return cell;
     }
 
 }

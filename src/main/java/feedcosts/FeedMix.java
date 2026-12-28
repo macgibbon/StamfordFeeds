@@ -20,6 +20,15 @@ public final class FeedMix implements MyTreeNode{
 		this.ingredients = new TreeMap<String, Double>(ingredients);
 	}
 
+	public double calculateTotalCost(Model model, double poundsPerTon) {
+		return ingredients.entrySet().stream()
+				.mapToDouble(entry -> {
+					Ingredient ingredient = model.getIngredient(entry.getKey());
+					return (ingredient.pricePerTon() / poundsPerTon) * entry.getValue();
+				})
+				.sum();
+	}
+
     public FeedMix() {
         super();
     }
