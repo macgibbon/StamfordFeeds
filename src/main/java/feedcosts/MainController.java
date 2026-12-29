@@ -475,12 +475,12 @@ public class MainController implements Initializable {
         File outFile = new File(reportDir, filename);
         FeedSheet feedSheet = new FeedSheet();
         feedSheet.write(outFile, ingredientstable, feedmixtable);
-        EventQueue.invokeLater(() ->  printPdfFile(outFile));          
+        PDDocument document = Loader.loadPDF(outFile);
+        EventQueue.invokeLater(() ->  printPdfFile(document));          
     }
 
-    private void printPdfFile(File outFile) {
-        try {
-            PDDocument document = Loader.loadPDF(outFile);
+    private void printPdfFile(PDDocument document) {
+        try {            
             try {
                 PrinterJob job = PrinterJob.getPrinterJob();
                 job.setPageable(new PDFPageable(document));

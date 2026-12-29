@@ -1,6 +1,6 @@
 package feedcosts;
 
-import static feedcosts.ErrorCatcher.show;
+import static feedcosts.ErrorCatcher.handle;
 
 import java.io.File;
 import java.io.IOException;
@@ -35,7 +35,7 @@ public class MainApp extends Application {
         File appDir = new File(userHome, ".feedcosts");
         appDir.mkdirs();
         try {
-            Thread.setDefaultUncaughtExceptionHandler((Thread t, Throwable e) ->  show(Thread.currentThread(), e));
+            Thread.setDefaultUncaughtExceptionHandler((Thread t, Throwable e) ->  handle(Thread.currentThread(), e));
             loadDefaults(appDir);
 
             version.set("Feed Coster " + System.getProperty("jpackage.app-version", "Development"));
