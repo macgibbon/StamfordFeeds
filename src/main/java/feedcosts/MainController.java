@@ -478,7 +478,7 @@ public class MainController implements Initializable {
         File outFile = new File(reportDir, filename);
         FeedSheet feedSheet = new FeedSheet();
         feedSheet.write(outFile, ingredientstable, feedmixtable);
-        PDDocument document = Loader.loadPDF(outFile);
+        final PDDocument document = Loader.loadPDF(outFile);
         Stage stage = (Stage) btnaddfeedingredient.getScene().getWindow();
         stage.toBack();
         EventQueue.invokeLater(() ->  printPdfFile(document)); 

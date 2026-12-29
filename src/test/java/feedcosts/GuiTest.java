@@ -170,7 +170,9 @@ public class GuiTest extends MainApp {
         delay(2);
         awtRobot.keyPress(KeyEvent.VK_ENTER);
         awtRobot.keyRelease(KeyEvent.VK_ENTER);
-        delay(2);        
+      
+        waitForFxEvents();
+        delay(22);  
     }
     
     @Test
@@ -304,6 +306,7 @@ public class GuiTest extends MainApp {
     @SuppressWarnings({ "rawtypes", "unchecked" })
     @Test
     void editIngredientPriceUpdatesModel(FxRobot robot) {
+        waitForFxEvents();
         robot.clickOn("Ingredients");
         robot.clickOn("344.00");
         robot.doubleClickOn("344.00");
