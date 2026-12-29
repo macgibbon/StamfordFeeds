@@ -36,27 +36,7 @@ public class FeedSheet {
             PdfWriter.getInstance(document, output);
             document.open();
             try {
-                Paragraph title = new Paragraph("Ingredients", TITLE_FONT);
-                title.setAlignment(Paragraph.ALIGN_CENTER);
-                document.add(title);
 
-                PdfPTable table = new PdfPTable(new float[] { 2.0f, 4.0f, 1.5f });
-                table.setWidthPercentage(100.0f);
-                List<String> headers = ingredientstable.getColumns().stream()
-                        .map(column -> column.getText())
-                        .filter(text -> !text.isBlank())                        
-                        .toList();
-                for (String header : headers) {
-                    table.addCell(createCell(header, HEADER_FONT, PdfPCell.ALIGN_LEFT));
-                }
-                for (Ingredient ingredient : ingredientstable.getItems()) {
-                    table.addCell(createCell(ingredient.name(), HEADER_FONT, PdfPCell.ALIGN_LEFT));
-                    table.addCell(createCell(ingredient.description(), BODY_FONT, PdfPCell.ALIGN_LEFT));
-                    table.addCell(createCell(String.format("$%.2f", ingredient.pricePerTon()), BODY_FONT, PdfPCell.ALIGN_RIGHT));
-                }
-                document.add(table);
-
-                document.newPage();
                 Paragraph mixTitle = new Paragraph("Feed Mixes", TITLE_FONT);
                 mixTitle.setAlignment(Paragraph.ALIGN_CENTER);
                 document.add(mixTitle);
@@ -79,6 +59,28 @@ public class FeedSheet {
                     }
       
                 document.add(mixTable);
+                
+                Paragraph title = new Paragraph("Ingredients", TITLE_FONT);
+                title.setAlignment(Paragraph.ALIGN_CENTER);
+                document.add(title);
+
+                PdfPTable table = new PdfPTable(new float[] { 2.0f, 4.0f, 1.5f });
+                table.setWidthPercentage(100.0f);
+                List<String> headers = ingredientstable.getColumns().stream()
+                        .map(column -> column.getText())
+                        .filter(text -> !text.isBlank())                        
+                        .toList();
+                for (String header : headers) {
+                    table.addCell(createCell(header, HEADER_FONT, PdfPCell.ALIGN_LEFT));
+                }
+                for (Ingredient ingredient : ingredientstable.getItems()) {
+                    table.addCell(createCell(ingredient.name(), HEADER_FONT, PdfPCell.ALIGN_LEFT));
+                    table.addCell(createCell(ingredient.description(), BODY_FONT, PdfPCell.ALIGN_LEFT));
+                    table.addCell(createCell(String.format("$%.2f", ingredient.pricePerTon()), BODY_FONT, PdfPCell.ALIGN_RIGHT));
+                }
+                document.add(table);
+
+                document.newPage();
 
                 document.newPage();
                 Paragraph detailTitle = new Paragraph("Feed Mix Details", TITLE_FONT);

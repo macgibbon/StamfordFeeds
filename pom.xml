@@ -4,15 +4,13 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>Stamford</groupId>
 	<artifactId>feeds</artifactId>
-	<version>1.0.2</version>
+	<version>1.0.3</version>
 	<name>FeedCoster</name>
 	<description>Stamford Feeds application.</description>
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<maven.compiler.release>27</maven.compiler.release>
-		<javafx.version>24</javafx.version>
 		
-		<javafx.maven.plugin.version>0.0.8</javafx.maven.plugin.version>
 		
 		<gson.version>2.15.0</gson.version>
 		<junit.jupiter.version>5.10.2</junit.jupiter.version>
@@ -26,16 +24,6 @@
 			<groupId>com.google.code.gson</groupId>
 			<artifactId>gson</artifactId>
 			<version>${gson.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.openjfx</groupId>
-			<artifactId>javafx-controls</artifactId>
-			<version>${javafx.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.openjfx</groupId>
-			<artifactId>javafx-fxml</artifactId>
-			<version>${javafx.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.testfx</groupId>
@@ -87,15 +75,7 @@
 					<release>${maven.compiler.release}</release>
 				</configuration>
 			</plugin>
-			<plugin>
-				<groupId>org.openjfx</groupId>
-				<artifactId>javafx-maven-plugin</artifactId>
-				<version>${javafx.maven.plugin.version}</version>
-				<configuration>
-					<mainClass>${main.class}</mainClass>
-				</configuration>
-			</plugin>
-
+	
 			<plugin>
 				<artifactId>maven-resources-plugin</artifactId>
 				<version>3.3.1</version>
@@ -152,8 +132,14 @@
 					<forkCount>1</forkCount>
 					<reuseForks>false</reuseForks>
 					<argLine>@{argLine}
+					--sun-misc-unsafe-memory-access=allow
+					--enable-final-field-mutation=ALL-UNNAMED
 					--enable-native-access=ALL-UNNAMED
-					--sun-misc-unsafe-memory-access=allow 
+					--enable-native-access=javafx.graphics
+					--add-opens javafx.graphics/com.sun.javafx.application=ALL-UNNAMED 
+					--add-exports javafx.graphics/com.sun.javafx.application=ALL-UNNAMED 
+					--add-opens javafx.graphics/com.sun.glass.ui=ALL-UNNAMED 
+					--add-opens javafx.controls/com.sun.javafx.scene.control=ALL-UNNAMED
 					</argLine>
 					<includes>
 						<include>**/*Test.java</include>
@@ -271,6 +257,7 @@
 					<appContentPaths>defaults</appContentPaths>
 					<javaOptions>
 						<option>-Dfile.encoding=UTF-8</option>
+						<option>--enable-native-access=javafx.graphics</option>
 					</javaOptions>
 					<winDirChooser>true</winDirChooser>
 					<winShortcut>true</winShortcut>
