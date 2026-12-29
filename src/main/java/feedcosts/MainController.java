@@ -51,6 +51,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
+import javafx.stage.Stage;
 import javafx.util.StringConverter;
 import javafx.util.converter.DefaultStringConverter;
 
@@ -90,6 +91,7 @@ public class MainController implements Initializable {
     
     @FXML
     private Button btnsave2;
+ 
     
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -109,6 +111,7 @@ public class MainController implements Initializable {
         btndeletefeedingredient.disableProperty().bind(isFeedMixComponentBinding.not());
         btnsave1.disableProperty().bind(model.isDirty.not());
         btnsave2.disableProperty().bind(model.isDirty.not());
+        
     }
 
     private boolean isFeedMixRow(TreeItem<MyTreeNode> treeItem) {
@@ -476,11 +479,15 @@ public class MainController implements Initializable {
         FeedSheet feedSheet = new FeedSheet();
         feedSheet.write(outFile, ingredientstable, feedmixtable);
         PDDocument document = Loader.loadPDF(outFile);
-        EventQueue.invokeLater(() ->  printPdfFile(document));          
+        Stage stage = (Stage) btnaddfeedingredient.getScene().getWindow();
+        stage.toBack();
+        EventQueue.invokeLater(() ->  printPdfFile(document)); 
     }
 
     private void printPdfFile(PDDocument document) {
-        try {            
+
+        try {  
+ 
             try {
                 PrinterJob job = PrinterJob.getPrinterJob();
                 job.setPageable(new PDFPageable(document));
@@ -489,6 +496,10 @@ public class MainController implements Initializable {
                 }
             } finally {
                 document.close();
+                Platform.runLater(() -> {
+                    Stage stage = (Stage) btnaddfeedingredient.getScene().getWindow();
+                    stage.toFront();
+                });               
             }
         } catch (Exception e) {
             throw new RuntimeException("Error printing PDF file: " + e.getMessage(), e);

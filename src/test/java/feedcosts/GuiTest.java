@@ -630,6 +630,11 @@ public class GuiTest extends MainApp {
         assertTrue(cause2 instanceof IllegalArgumentException);
         assertEquals("Deliberate Test Error", cause2.getMessage());
     }
+    
+    @Test
+    void testErrorCatchNotPlatformThread(FxRobot robot) {
+        ErrorCatcher.handle(Thread.currentThread(), new RuntimeException("background thread test exception!"));
+    }
 
     @Test
     void testFeedMixComponenttoString(FxRobot robot) {
