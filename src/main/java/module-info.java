@@ -1,7 +1,6 @@
 module stamford {
 	exports feedcosts;
-	opens feedcosts;
-
+	opens feedcosts to javafx.fxml, com.google.gson;
 	requires com.google.gson;
 	requires transitive java.desktop;
 	requires javafx.base;

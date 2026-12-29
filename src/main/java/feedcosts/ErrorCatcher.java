@@ -49,6 +49,15 @@ public class ErrorCatcher {
             return false;
         }
     }
+    
+    static public void handle(Thread t, Throwable e) {
+		log(e);
+		if (Platform.isFxApplicationThread()) {
+			show(t, e);
+		} else {
+			Platform.runLater(() -> show(t, e));
+		}
+	}
 
     static public void show(Thread t, Throwable e) {       
         log(e);
