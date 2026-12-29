@@ -482,14 +482,11 @@ public class MainController implements Initializable {
         try {
             PDDocument document = Loader.loadPDF(outFile);
             try {
-                // Create a PrinterJob
                 PrinterJob job = PrinterJob.getPrinterJob();
-                // Set the PDF document as the printable object
                 job.setPageable(new PDFPageable(document));
                 if (job.printDialog()) {
                     job.print();
                 }
-                // Close the document
             } finally {
                 document.close();
             }
