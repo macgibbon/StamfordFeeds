@@ -1,4 +1,5 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>Stamford</groupId>
@@ -9,8 +10,6 @@
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<maven.compiler.release>27</maven.compiler.release>
-
-
 		<gson.version>2.15.0</gson.version>
 		<openpdf.version>2.0.3</openpdf.version>
 		<pdfbox.version>3.0.8</pdfbox.version>
@@ -90,52 +89,33 @@
 									</artifact>
 									<moduleInfoSource>
 										module com.github.librepdf.openpdf {
-										requires
-										transitive java.desktop;
+										requires transitive java.desktop;
 										requires transitive java.xml;
-										exports
-										com.lowagie.bouncycastle;
+										exports	com.lowagie.bouncycastle;
 										exports com.lowagie.text;
-										exports
-										com.lowagie.text.alignment;
-										exports
-										com.lowagie.text.error_messages;
-										exports
-										com.lowagie.text.exceptions;
-										exports
-										com.lowagie.text.factories;
+										exports com.lowagie.text.alignment;
+										exports com.lowagie.text.error_messages;
+										exports com.lowagie.text.exceptions;
+										exports com.lowagie.text.factories;
 										exports com.lowagie.text.html;
 										exports com.lowagie.text.html.simpleparser;
-										exports
-										com.lowagie.text.pdf;
-										exports
-										com.lowagie.text.pdf.codec;
+										exports com.lowagie.text.pdf;
+										exports com.lowagie.text.pdf.codec;
 										exports com.lowagie.text.pdf.codec.wmf;
-										exports
-										com.lowagie.text.pdf.collection;
-										exports
-										com.lowagie.text.pdf.crypto;
-										exports
-										com.lowagie.text.pdf.draw;
+										exports com.lowagie.text.pdf.collection;
+										exports com.lowagie.text.pdf.crypto;
+										exports com.lowagie.text.pdf.draw;
 										exports com.lowagie.text.pdf.events;
-										exports
-										com.lowagie.text.pdf.fonts;
-										exports
-										com.lowagie.text.pdf.fonts.cmaps;
-										exports
-										com.lowagie.text.pdf.hyphenation;
-										exports
-										com.lowagie.text.pdf.interfaces;
-										exports
-										com.lowagie.text.pdf.internal;
-										exports
-										com.lowagie.text.pdf.parser;
+										exports com.lowagie.text.pdf.fonts;
+										exports com.lowagie.text.pdf.fonts.cmaps;
+										exports com.lowagie.text.pdf.hyphenation;
+										exports com.lowagie.text.pdf.interfaces;
+										exports com.lowagie.text.pdf.internal;
+										exports com.lowagie.text.pdf.parser;
 										exports com.lowagie.text.utils;
 										exports com.lowagie.text.xml;
-										exports
-										com.lowagie.text.xml.simpleparser;
-										exports
-										com.lowagie.text.xml.xmp;
+										exports com.lowagie.text.xml.simpleparser;
+										exports com.lowagie.text.xml.xmp;
 										}
 									</moduleInfoSource>
 								</module>
@@ -154,114 +134,62 @@
 										org.apache.fontbox;
 										requires transitive org.apache.pdfbox.io;
 										requires transitive org.apache.commons.logging;
-										exports
-										org.apache.pdfbox;
-										exports
-										org.apache.pdfbox.contentstream;
+										exports org.apache.pdfbox;
+										exports org.apache.pdfbox.contentstream;
 										exports org.apache.pdfbox.contentstream.operator;
-										exports
-										org.apache.pdfbox.contentstream.operator.color;
-										exports
-										org.apache.pdfbox.contentstream.operator.graphics;
-										exports
-										org.apache.pdfbox.contentstream.operator.markedcontent;
-										exports
-										org.apache.pdfbox.contentstream.operator.state;
-										exports
-										org.apache.pdfbox.contentstream.operator.text;
-										exports
-										org.apache.pdfbox.cos;
-										exports
-										org.apache.pdfbox.filter;
+										exports org.apache.pdfbox.contentstream.operator.color;
+										exports org.apache.pdfbox.contentstream.operator.graphics;
+										exports org.apache.pdfbox.contentstream.operator.markedcontent;
+										exports org.apache.pdfbox.contentstream.operator.state;
+										exports org.apache.pdfbox.contentstream.operator.text;
+										exports rg.apache.pdfbox.cos;
+										exports org.apache.pdfbox.filter;
 										exports org.apache.pdfbox.multipdf;
-										exports
-										org.apache.pdfbox.pdfparser;
-										exports
-										org.apache.pdfbox.pdfparser.xref;
-										exports
-										org.apache.pdfbox.pdfwriter;
-										exports
-										org.apache.pdfbox.pdfwriter.compress;
-										exports
-										org.apache.pdfbox.pdmodel;
-										exports
-										org.apache.pdfbox.pdmodel.common;
-										exports
-										org.apache.pdfbox.pdmodel.common.filespecification;
-										exports
-										org.apache.pdfbox.pdmodel.common.function;
-										exports
-										org.apache.pdfbox.pdmodel.common.function.type4;
-										exports
-										org.apache.pdfbox.pdmodel.documentinterchange.logicalstructure;
-										exports
-										org.apache.pdfbox.pdmodel.documentinterchange.markedcontent;
-										exports
-										org.apache.pdfbox.pdmodel.documentinterchange.prepress;
-										exports
-										org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf;
-										exports
-										org.apache.pdfbox.pdmodel.encryption;
-										exports
-										org.apache.pdfbox.pdmodel.fdf;
-										exports
-										org.apache.pdfbox.pdmodel.fixup;
-										exports
-										org.apache.pdfbox.pdmodel.fixup.processor;
-										exports
-										org.apache.pdfbox.pdmodel.font;
-										exports
-										org.apache.pdfbox.pdmodel.font.encoding;
-										exports
-										org.apache.pdfbox.pdmodel.graphics;
-										exports
-										org.apache.pdfbox.pdmodel.graphics.blend;
-										exports
-										org.apache.pdfbox.pdmodel.graphics.color;
-										exports
-										org.apache.pdfbox.pdmodel.graphics.form;
-										exports
-										org.apache.pdfbox.pdmodel.graphics.image;
-										exports
-										org.apache.pdfbox.pdmodel.graphics.optionalcontent;
-										exports
-										org.apache.pdfbox.pdmodel.graphics.pattern;
-										exports
-										org.apache.pdfbox.pdmodel.graphics.shading;
-										exports
-										org.apache.pdfbox.pdmodel.graphics.state;
-										exports
-										org.apache.pdfbox.pdmodel.interactive.action;
-										exports
-										org.apache.pdfbox.pdmodel.interactive.annotation;
-										exports
-										org.apache.pdfbox.pdmodel.interactive.annotation.handlers;
-										exports
-										org.apache.pdfbox.pdmodel.interactive.annotation.layout;
-										exports
-										org.apache.pdfbox.pdmodel.interactive.digitalsignature;
-										exports
-										org.apache.pdfbox.pdmodel.interactive.digitalsignature.visible;
-										exports
-										org.apache.pdfbox.pdmodel.interactive.documentnavigation.destination;
-										exports
-										org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline;
-										exports
-										org.apache.pdfbox.pdmodel.interactive.form;
-										exports
-										org.apache.pdfbox.pdmodel.interactive.measurement;
-										exports
-										org.apache.pdfbox.pdmodel.interactive.pagenavigation;
-										exports
-										org.apache.pdfbox.pdmodel.interactive.viewerpreferences;
+										exports org.apache.pdfbox.pdfparser;
+										exports org.apache.pdfbox.pdfparser.xref;
+										exports org.apache.pdfbox.pdfwriter;
+										exports org.apache.pdfbox.pdfwriter.compress;
+										exports org.apache.pdfbox.pdmodel;
+										exports org.apache.pdfbox.pdmodel.common;
+										exports org.apache.pdfbox.pdmodel.common.filespecification;
+										exports org.apache.pdfbox.pdmodel.common.function;
+										exports org.apache.pdfbox.pdmodel.common.function.type4;
+										exports org.apache.pdfbox.pdmodel.documentinterchange.logicalstructure;
+										exports org.apache.pdfbox.pdmodel.documentinterchange.markedcontent;
+										exports org.apache.pdfbox.pdmodel.documentinterchange.prepress;
+										exports org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf;
+										exports org.apache.pdfbox.pdmodel.encryption;
+										exports org.apache.pdfbox.pdmodel.fdf;
+										exports org.apache.pdfbox.pdmodel.fixup;
+										exports org.apache.pdfbox.pdmodel.fixup.processor;
+										exports org.apache.pdfbox.pdmodel.font;
+										exports org.apache.pdfbox.pdmodel.font.encoding;
+										exports org.apache.pdfbox.pdmodel.graphics;
+										exports org.apache.pdfbox.pdmodel.graphics.blend;
+										exports org.apache.pdfbox.pdmodel.graphics.color;
+										exports org.apache.pdfbox.pdmodel.graphics.form;
+										exports org.apache.pdfbox.pdmodel.graphics.image;
+										exports org.apache.pdfbox.pdmodel.graphics.optionalcontent;
+										exports org.apache.pdfbox.pdmodel.graphics.pattern;
+										exports org.apache.pdfbox.pdmodel.graphics.shading;
+										exports org.apache.pdfbox.pdmodel.graphics.state;
+										exports org.apache.pdfbox.pdmodel.interactive.action;
+										exports rg.apache.pdfbox.pdmodel.interactive.annotation;
+										exports org.apache.pdfbox.pdmodel.interactive.annotation.handlers;
+										exports org.apache.pdfbox.pdmodel.interactive.annotation.layout;
+										exports rg.apache.pdfbox.pdmodel.interactive.digitalsignature;
+										exports org.apache.pdfbox.pdmodel.interactive.digitalsignature.visible;
+										exports org.apache.pdfbox.pdmodel.interactive.documentnavigation.destination;
+										exports org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline;
+										exports org.apache.pdfbox.pdmodel.interactive.form;
+										exports org.apache.pdfbox.pdmodel.interactive.measurement;
+										exports org.apache.pdfbox.pdmodel.interactive.pagenavigation;
+										exports org.apache.pdfbox.pdmodel.interactive.viewerpreferences;
 										exports org.apache.pdfbox.printing;
-										exports
-										org.apache.pdfbox.rendering;
-										exports
-										org.apache.pdfbox.text;
+										exports org.apache.pdfbox.rendering;
+										exports org.apache.pdfbox.text;
 										exports org.apache.pdfbox.util;
-										exports
-										org.apache.pdfbox.util.filetypedetector;
+										exports org.apache.pdfbox.util.filetypedetector;
 										}
 									</moduleInfoSource>
 								</module>
@@ -273,7 +201,8 @@
 									</artifact>
 									<moduleInfoSource>
 										module org.apache.fontbox {
-										requires transitive org.apache.pdfbox.io;
+										requires
+										transitive org.apache.pdfbox.io;
 										requires org.apache.commons.logging;
 										requires java.desktop;
 										exports org.apache.fontbox;
@@ -292,7 +221,9 @@
 										exports org.apache.fontbox.util.autodetect;
 										}
 									</moduleInfoSource>
-								</module>or <module>
+								</module>
+								or
+								<module>
 									<artifact>
 										<groupId>org.apache.pdfbox</groupId>
 										<artifactId>pdfbox-io</artifactId>
@@ -307,40 +238,6 @@
 								</module>
 							</modules>
 						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-jlink-plugin</artifactId>
-				<version>3.3.0</version>
-				<configuration>
-					<addModules>${module.name}</addModules>
-					<classifier>runtime</classifier>
-					<modulePaths>
-						<modulePath>${project.build.outputDirectory}</modulePath>
-						<modulePath>${project.build.directory}/modules</modulePath>
-					</modulePaths>
-					<launcher>FeedCoster=${module.name}/${main.class}</launcher>
-					<stripDebug>true</stripDebug>
-					<noHeaderFiles>true</noHeaderFiles>
-
-					<additionalResources>
-						<additionalResource>
-							<directory>${project.basedir}/defaults</directory>
-							<targetPath>defaults</targetPath>
-						</additionalResource>
-					</additionalResources>
-
-					<noManPages>true</noManPages>
-				</configuration>
-				<executions>
-					<execution>
-						<id>create-runtime-image</id>
-						<phase>package</phase>
-						<goals>
-							<goal>jlink</goal>
-						</goals>
 					</execution>
 				</executions>
 			</plugin>
@@ -383,14 +280,10 @@
 						--enable-final-field-mutation=ALL-UNNAMED
 						--enable-native-access=ALL-UNNAMED
 						--enable-native-access=javafx.graphics
-						--add-opens
-						javafx.graphics/com.sun.javafx.application=ALL-UNNAMED
-						--add-exports
-						javafx.graphics/com.sun.javafx.application=ALL-UNNAMED
-						--add-opens
-						javafx.graphics/com.sun.glass.ui=ALL-UNNAMED
-						--add-opens
-						javafx.controls/com.sun.javafx.scene.control=ALL-UNNAMED
+						--add-opens javafx.graphics/com.sun.javafx.application=ALL-UNNAMED
+						--add-exports javafx.graphics/com.sun.javafx.application=ALL-UNNAMED
+						--add-opens javafx.graphics/com.sun.glass.ui=ALL-UNNAMED
+						--add-opens javafx.controls/com.sun.javafx.scene.control=ALL-UNNAMED
 					</argLine>
 					<includes>
 						<include>**/*Test.java</include>
@@ -418,92 +311,22 @@
 					</execution>
 				</executions>
 			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-jar-plugin</artifactId>
-				<version>3.4.1</version>
-				<configuration>
-					<outputDirectory>target/jars</outputDirectory>
-					<excludes>**/maven/*</excludes>
-					<excludes>**/native-image/*</excludes>
-				</configuration>
-			</plugin>
 
 			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-shade-plugin</artifactId>
-				<version>3.6.0</version>
-				<executions>
-					<execution>
-						<phase>package</phase>
-						<goals>
-							<goal>shade</goal>
-						</goals>
-						<configuration>
-							<artifactSet>
-								<excludes>
-									<exclude>org.junit.jupiter:*</exclude>
-									<exclude>org.apiguardian:*</exclude>
-									<exclude>org.opentest4j:*</exclude>
-									<exclude>org.junit.platform:*</exclude>
-									<exclude>org.panteleyev:*</exclude>
-									<exclude>org.apache.maven.shared:*</exclude>
-									<exclude>org.opentest4j:*</exclude>
-								</excludes>
-							</artifactSet>
-							<filters>
-								<filter>
-									<artifact>*:*</artifact>
-									<excludes>
-										<exclude>module-info.class</exclude>
-										<exclude>META-INF/versions/*/module-info.class</exclude>
-										<exclude>META-INF/MANIFEST.MF</exclude>
-										<exclude>META-INF/DEPENDENCIES</exclude>
-										<exclude>META-INF/LICENSE</exclude>
-										<exclude>META-INF/NOTICE</exclude>
-										<exclude>META-INF/*.SF</exclude>
-										<exclude>META-INF/*.DSA</exclude>
-										<exclude>META-INF/*.RSA</exclude>
-										<exclude>META-INF/substrate/config/*</exclude>
-										<exclude>META-INF/native/**</exclude>
-										<exclude>META-INF/native-image/**</exclude>
-										<exclude>META-INF/maven/**</exclude>
-										<exclude>META-INF/proguard/**</exclude>
-
-										<exclude>**/*.bat</exclude>
-										<exclude>**/*.dll</exclude>
-										<exclude>**/*.so</exclude>
-										<exclude>**/*.dylib</exclude>
-										<exclude>**/*.jnilib</exclude>
-									</excludes>
-								</filter>
-							</filters>
-							<shadedArtifactAttached>false</shadedArtifactAttached>
-							<outputFile>target\shade\${project.artifactId}.jar</outputFile>
-							<transformers>
-								<transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-									<mainClass>${main.class}</mainClass>
-								</transformer>
-							</transformers>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-
-			<plugin>
-				<!-- Build installer with: clean resources:resources compile package jpackage:jpackage@win -->
 				<groupId>org.panteleyev</groupId>
 				<artifactId>jpackage-maven-plugin</artifactId>
-				<version>1.6.4</version>
+				<version>1.9.0</version>
 
 				<configuration>
-					<name>FeedCosterM</name>
+					<name>FeedCoster</name>
 					<appVersion>${project.version}</appVersion>
 					<vendor>${vendor}</vendor>
-					<runtimeImage>target\maven-jlink\classifiers\runtime</runtimeImage>
-					<input>target\shade\</input>
-					<mainClass>${main.class}</mainClass>
-					<mainJar>${project.artifactId}.jar</mainJar>
+					
+					<module>stamford/${main.class}</module>
+					<modulePaths>
+           				<modulePath>target/classes</modulePath>
+           				<modulePath>target/modules</modulePath>
+        			</modulePaths>
 					<destination>target/dist</destination>
 					<appContentPaths>defaults</appContentPaths>
 					<javaOptions>
@@ -523,7 +346,6 @@
 							<icon>icons/icon.ico</icon>
 							<winMenu>true</winMenu>
 							<type>MSI</type>
-
 						</configuration>
 					</execution>
 				</executions>
