@@ -312,6 +312,26 @@
 				</executions>
 			</plugin>
 
+		    <plugin>
+		      <groupId>org.apache.maven.plugins</groupId>
+		      <artifactId>maven-dependency-plugin</artifactId>
+		      <version>3.11.0</version>
+		      <executions>
+		        <execution>
+		          <id>copy-dependencies</id>
+		          <phase>package</phase>
+		          <goals>
+		            <goal>copy-dependencies</goal>
+		          </goals>
+		          <configuration>
+		            <outputDirectory>${project.build.directory}/libs</outputDirectory>
+		            <includeScope>runtime</includeScope>			
+				  	<excludeGroupIds>org.apache.pdfbox,com.github.librepdf</excludeGroupIds>
+		          </configuration>
+		        </execution>
+		      </executions>
+		    </plugin>
+
 			<plugin>
 				<groupId>org.panteleyev</groupId>
 				<artifactId>jpackage-maven-plugin</artifactId>
@@ -326,6 +346,7 @@
 					<modulePaths>
            				<modulePath>target/classes</modulePath>
            				<modulePath>target/modules</modulePath>
+           				<modulePath>target/libs</modulePath>
         			</modulePaths>
 					<destination>target/dist</destination>
 					<appContentPaths>defaults</appContentPaths>
@@ -347,7 +368,11 @@
 							<winMenu>true</winMenu>
 							<type>MSI</type>
 						</configuration>
-					</execution>
+			      		<phase>package</phase>
+					      <goals>
+					        <goal>jpackage</goal>
+					      </goals>
+					    </execution>
 				</executions>
 			</plugin>
 		</plugins>
