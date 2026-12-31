@@ -142,7 +142,7 @@
 										exports org.apache.pdfbox.contentstream.operator.markedcontent;
 										exports org.apache.pdfbox.contentstream.operator.state;
 										exports org.apache.pdfbox.contentstream.operator.text;
-										exports rg.apache.pdfbox.cos;
+										exports org.apache.pdfbox.cos;
 										exports org.apache.pdfbox.filter;
 										exports org.apache.pdfbox.multipdf;
 										exports org.apache.pdfbox.pdfparser;
@@ -174,10 +174,10 @@
 										exports org.apache.pdfbox.pdmodel.graphics.shading;
 										exports org.apache.pdfbox.pdmodel.graphics.state;
 										exports org.apache.pdfbox.pdmodel.interactive.action;
-										exports rg.apache.pdfbox.pdmodel.interactive.annotation;
+										exports org.apache.pdfbox.pdmodel.interactive.annotation;
 										exports org.apache.pdfbox.pdmodel.interactive.annotation.handlers;
 										exports org.apache.pdfbox.pdmodel.interactive.annotation.layout;
-										exports rg.apache.pdfbox.pdmodel.interactive.digitalsignature;
+										exports org.apache.pdfbox.pdmodel.interactive.digitalsignature;
 										exports org.apache.pdfbox.pdmodel.interactive.digitalsignature.visible;
 										exports org.apache.pdfbox.pdmodel.interactive.documentnavigation.destination;
 										exports org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline;
