@@ -73,7 +73,7 @@
 				<executions>
 					<execution>
 						<id>add-module-info-to-deps</id>
-						<phase>generate-resources</phase>
+						<phase>initialize</phase>
 						<goals>
 							<goal>add-module-info</goal>
 						</goals>
@@ -353,6 +353,7 @@
 					<javaOptions>
 						<option>-Dfile.encoding=UTF-8</option>
 						<option>--enable-native-access=javafx.graphics</option>
+						<option>--sun-misc-unsafe-memory-access=allow</option>
 					</javaOptions>
 					<winDirChooser>true</winDirChooser>
 					<winShortcut>true</winShortcut>

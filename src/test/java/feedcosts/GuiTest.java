@@ -1,16 +1,15 @@
 
 package feedcosts;
 
+import static feedcosts.Util.delay;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.testfx.util.WaitForAsyncUtils.asyncFx;
 import static org.testfx.util.WaitForAsyncUtils.waitFor;
 import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
-import static feedcosts.Util.*;
 
 import java.awt.Window;
 import java.awt.event.KeyEvent;
@@ -28,9 +27,8 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.TimeUnit;
-import java.util.logging.Logger;
 import java.util.function.Predicate;
+import java.util.logging.Logger;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
@@ -226,7 +224,7 @@ public class GuiTest extends MainApp {
     void printPdfException(FxRobot robot) {
         Exception exception = null;
         try {
-            Util.reflectiveGetMethod(controller, "printPdfFile").invoke(controller, new Object[] { null });
+            Util.reflectiveGetMethod(controller, "printPdf").invoke(controller, new Object[] { null });
         } catch (IllegalAccessException | InvocationTargetException e) {
            exception = e;
         }
@@ -303,7 +301,7 @@ public class GuiTest extends MainApp {
         assertEquals(before, ingredientsTable.getItems().size());
     }
 
-    @SuppressWarnings({ "rawtypes", "unchecked" })
+
     @Test
     void editIngredientPriceUpdatesModel(FxRobot robot) {
         waitForFxEvents();

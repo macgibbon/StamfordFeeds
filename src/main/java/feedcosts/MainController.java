@@ -8,14 +8,24 @@ import java.awt.EventQueue;
 import java.awt.print.PrinterJob;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.lang.classfile.CodeBuilder.CatchBuilder;
 import java.net.URL;
+import java.nio.file.Files;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 
+
 import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.io.IOUtils;
+import org.apache.pdfbox.io.RandomAccessRead;
+import org.apache.pdfbox.io.RandomAccessReadBuffer;
+import org.apache.pdfbox.io.RandomAccessReadBufferedFile;
+import org.apache.pdfbox.io.RandomAccessStreamCache.StreamCacheCreateFunction;
+import org.apache.pdfbox.pdfparser.PDFParser;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.printing.PDFPageable;
 
@@ -475,36 +485,31 @@ public class MainController implements Initializable {
         String filename = String.format("MixSheet%s.pdf", formatter.format(LocalDateTime.now()));
         File reportDir = new File(Model.APP_DATA_DIR.toFile(), "reports");
         reportDir.mkdirs();
-        File outFile = new File(reportDir, filename);
+        final File pdfFile = new File(reportDir, filename);
         FeedSheet feedSheet = new FeedSheet();
-        feedSheet.write(outFile, ingredientstable, feedmixtable);
-        final PDDocument document = Loader.loadPDF(outFile);
+        feedSheet.write(pdfFile, ingredientstable, feedmixtable);
+       
+      
+
         Stage stage = (Stage) btnaddfeedingredient.getScene().getWindow();
         stage.toBack();
-        EventQueue.invokeLater(() ->  printPdfFile(document)); 
+        EventQueue.invokeLater(() ->  printPdf(pdfFile)); 
     }
 
-    private void printPdfFile(PDDocument document) {
-
-        try {  
- 
-            try {
-                PrinterJob job = PrinterJob.getPrinterJob();
-                job.setPageable(new PDFPageable(document));
-                if (job.printDialog()) {
-                    job.print();
-                }
-            } finally {
-                document.close();
-                Platform.runLater(() -> {
-                    Stage stage = (Stage) btnaddfeedingredient.getScene().getWindow();
-                    stage.toFront();
-                });               
+    public void printPdf(File pdfFile) {
+        try {
+            byte[] pdfBytes = Files.readAllBytes(pdfFile.toPath());
+            PDFParser parser = new PDFParser( new RandomAccessReadBuffer(pdfBytes), "", null, null, null);
+            PDDocument document = parser.parse();
+              PrinterJob job = PrinterJob.getPrinterJob();
+            job.setPageable(new PDFPageable(document));
+            if (job.printDialog()) {
+                job.print();
             }
         } catch (Exception e) {
-            throw new RuntimeException("Error printing PDF file: " + e.getMessage(), e);
+            throw new RuntimeException(e);
         }
-    }
+    } 
 
     private StringConverter<Double> stringToAmountConverter() {
         return new StringConverter<>() {

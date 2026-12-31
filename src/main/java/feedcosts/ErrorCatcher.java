@@ -51,7 +51,7 @@ public class ErrorCatcher {
     }
     
     static public void handle(Thread t, Throwable e) {
-		log(e);
+
 		if (Platform.isFxApplicationThread()) {
 			show(t, e);
 		} else {
@@ -59,9 +59,9 @@ public class ErrorCatcher {
 		}
 	}
 
-    static public void show(Thread t, Throwable e) {       
-        log(e);
+    static public void show(Thread t, Throwable e) {
         Throwable cause = getCause(e);
+        log(e);
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Exception in App");
         alert.setHeaderText(cause.getClass().getSimpleName());
@@ -97,7 +97,7 @@ public class ErrorCatcher {
 
     public static void log(Throwable t) {
         Throwable cause = getCause(t);
-        logger.log(Level.SEVERE, "Exception in App", cause);
+        logger.log(Level.SEVERE, "Uncaught Exception", cause);
     }
 
     public static Throwable getCause(Throwable x) {
