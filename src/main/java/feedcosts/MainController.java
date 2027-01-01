@@ -8,8 +8,6 @@ import java.awt.EventQueue;
 import java.awt.print.PrinterJob;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
-import java.lang.classfile.CodeBuilder.CatchBuilder;
 import java.net.URL;
 import java.nio.file.Files;
 import java.time.LocalDateTime;
@@ -18,13 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 
-
-import org.apache.pdfbox.Loader;
-import org.apache.pdfbox.io.IOUtils;
-import org.apache.pdfbox.io.RandomAccessRead;
 import org.apache.pdfbox.io.RandomAccessReadBuffer;
-import org.apache.pdfbox.io.RandomAccessReadBufferedFile;
-import org.apache.pdfbox.io.RandomAccessStreamCache.StreamCacheCreateFunction;
 import org.apache.pdfbox.pdfparser.PDFParser;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.printing.PDFPageable;

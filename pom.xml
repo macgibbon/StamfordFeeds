@@ -89,33 +89,10 @@
 									</artifact>
 									<moduleInfoSource>
 										module com.github.librepdf.openpdf {
-										requires transitive java.desktop;
-										requires transitive java.xml;
-										exports	com.lowagie.bouncycastle;
-										exports com.lowagie.text;
-										exports com.lowagie.text.alignment;
-										exports com.lowagie.text.error_messages;
-										exports com.lowagie.text.exceptions;
-										exports com.lowagie.text.factories;
-										exports com.lowagie.text.html;
-										exports com.lowagie.text.html.simpleparser;
-										exports com.lowagie.text.pdf;
-										exports com.lowagie.text.pdf.codec;
-										exports com.lowagie.text.pdf.codec.wmf;
-										exports com.lowagie.text.pdf.collection;
-										exports com.lowagie.text.pdf.crypto;
-										exports com.lowagie.text.pdf.draw;
-										exports com.lowagie.text.pdf.events;
-										exports com.lowagie.text.pdf.fonts;
-										exports com.lowagie.text.pdf.fonts.cmaps;
-										exports com.lowagie.text.pdf.hyphenation;
-										exports com.lowagie.text.pdf.interfaces;
-										exports com.lowagie.text.pdf.internal;
-										exports com.lowagie.text.pdf.parser;
-										exports com.lowagie.text.utils;
-										exports com.lowagie.text.xml;
-										exports com.lowagie.text.xml.simpleparser;
-										exports com.lowagie.text.xml.xmp;
+											requires transitive java.desktop;
+											requires transitive java.xml;
+											exports com.lowagie.text;
+											exports com.lowagie.text.pdf;
 										}
 									</moduleInfoSource>
 								</module>
@@ -127,69 +104,14 @@
 									</artifact>
 									<moduleInfoSource>
 										module org.apache.pdfbox {
-										requires transitive
-										java.desktop;
-										requires transitive java.xml;
-										requires transitive
-										org.apache.fontbox;
-										requires transitive org.apache.pdfbox.io;
-										requires transitive org.apache.commons.logging;
-										exports org.apache.pdfbox;
-										exports org.apache.pdfbox.contentstream;
-										exports org.apache.pdfbox.contentstream.operator;
-										exports org.apache.pdfbox.contentstream.operator.color;
-										exports org.apache.pdfbox.contentstream.operator.graphics;
-										exports org.apache.pdfbox.contentstream.operator.markedcontent;
-										exports org.apache.pdfbox.contentstream.operator.state;
-										exports org.apache.pdfbox.contentstream.operator.text;
-										exports org.apache.pdfbox.cos;
-										exports org.apache.pdfbox.filter;
-										exports org.apache.pdfbox.multipdf;
-										exports org.apache.pdfbox.pdfparser;
-										exports org.apache.pdfbox.pdfparser.xref;
-										exports org.apache.pdfbox.pdfwriter;
-										exports org.apache.pdfbox.pdfwriter.compress;
-										exports org.apache.pdfbox.pdmodel;
-										exports org.apache.pdfbox.pdmodel.common;
-										exports org.apache.pdfbox.pdmodel.common.filespecification;
-										exports org.apache.pdfbox.pdmodel.common.function;
-										exports org.apache.pdfbox.pdmodel.common.function.type4;
-										exports org.apache.pdfbox.pdmodel.documentinterchange.logicalstructure;
-										exports org.apache.pdfbox.pdmodel.documentinterchange.markedcontent;
-										exports org.apache.pdfbox.pdmodel.documentinterchange.prepress;
-										exports org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf;
-										exports org.apache.pdfbox.pdmodel.encryption;
-										exports org.apache.pdfbox.pdmodel.fdf;
-										exports org.apache.pdfbox.pdmodel.fixup;
-										exports org.apache.pdfbox.pdmodel.fixup.processor;
-										exports org.apache.pdfbox.pdmodel.font;
-										exports org.apache.pdfbox.pdmodel.font.encoding;
-										exports org.apache.pdfbox.pdmodel.graphics;
-										exports org.apache.pdfbox.pdmodel.graphics.blend;
-										exports org.apache.pdfbox.pdmodel.graphics.color;
-										exports org.apache.pdfbox.pdmodel.graphics.form;
-										exports org.apache.pdfbox.pdmodel.graphics.image;
-										exports org.apache.pdfbox.pdmodel.graphics.optionalcontent;
-										exports org.apache.pdfbox.pdmodel.graphics.pattern;
-										exports org.apache.pdfbox.pdmodel.graphics.shading;
-										exports org.apache.pdfbox.pdmodel.graphics.state;
-										exports org.apache.pdfbox.pdmodel.interactive.action;
-										exports org.apache.pdfbox.pdmodel.interactive.annotation;
-										exports org.apache.pdfbox.pdmodel.interactive.annotation.handlers;
-										exports org.apache.pdfbox.pdmodel.interactive.annotation.layout;
-										exports org.apache.pdfbox.pdmodel.interactive.digitalsignature;
-										exports org.apache.pdfbox.pdmodel.interactive.digitalsignature.visible;
-										exports org.apache.pdfbox.pdmodel.interactive.documentnavigation.destination;
-										exports org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline;
-										exports org.apache.pdfbox.pdmodel.interactive.form;
-										exports org.apache.pdfbox.pdmodel.interactive.measurement;
-										exports org.apache.pdfbox.pdmodel.interactive.pagenavigation;
-										exports org.apache.pdfbox.pdmodel.interactive.viewerpreferences;
-										exports org.apache.pdfbox.printing;
-										exports org.apache.pdfbox.rendering;
-										exports org.apache.pdfbox.text;
-										exports org.apache.pdfbox.util;
-										exports org.apache.pdfbox.util.filetypedetector;
+											requires transitive java.desktop;
+											requires transitive java.xml;
+											requires transitive org.apache.fontbox;
+											requires transitive org.apache.pdfbox.io;
+											requires transitive org.apache.commons.logging;
+											exports org.apache.pdfbox.pdfparser;
+											exports org.apache.pdfbox.pdmodel;
+											exports org.apache.pdfbox.printing;
 										}
 									</moduleInfoSource>
 								</module>
@@ -201,28 +123,13 @@
 									</artifact>
 									<moduleInfoSource>
 										module org.apache.fontbox {
-										requires
-										transitive org.apache.pdfbox.io;
-										requires org.apache.commons.logging;
-										requires java.desktop;
-										exports org.apache.fontbox;
-										exports org.apache.fontbox.afm;
-										exports org.apache.fontbox.cff;
-										exports org.apache.fontbox.cmap;
-										exports org.apache.fontbox.encoding;
-										exports org.apache.fontbox.pfb;
-										exports org.apache.fontbox.ttf;
-										exports org.apache.fontbox.ttf.gsub;
-										exports org.apache.fontbox.ttf.model;
-										exports org.apache.fontbox.ttf.table.common;
-										exports org.apache.fontbox.ttf.table.gsub;
-										exports org.apache.fontbox.type1;
-										exports org.apache.fontbox.util;
-										exports org.apache.fontbox.util.autodetect;
+											requires transitive org.apache.pdfbox.io;
+											requires org.apache.commons.logging;
+											requires java.desktop;
+											exports org.apache.fontbox;
 										}
 									</moduleInfoSource>
 								</module>
-								or
 								<module>
 									<artifact>
 										<groupId>org.apache.pdfbox</groupId>
@@ -231,8 +138,8 @@
 									</artifact>
 									<moduleInfoSource>
 										module org.apache.pdfbox.io {
-										requires transitive org.apache.commons.logging;
-										exports org.apache.pdfbox.io;
+											requires transitive org.apache.commons.logging;
+											exports org.apache.pdfbox.io;
 										}
 									</moduleInfoSource>
 								</module>
